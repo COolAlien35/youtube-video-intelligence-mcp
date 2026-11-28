@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "SYNV_900000"
+      }
+    },
+    {
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "SYNV_900001"
+      }
+    },
+    {
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "SYNV_900002"
+      }
+    },
+    {
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "SYNV_900003"
+      }
+    },
+    {
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "SYNV_900004"
+      }
+    }
+  ],
+  "pageInfo": {
+    "totalResults": 5,
+    "resultsPerPage": 5
+  },
+  "nextPageToken": "FAKE_discovery_next"
+}
