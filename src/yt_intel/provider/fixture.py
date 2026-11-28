@@ -68,6 +68,7 @@ class FixtureProvider:
         )
         self.faults = faults
         self.calls: Counter[str] = Counter()
+        self.call_log: list[tuple[str, dict[str, object]]] = []
         self.playlists: dict[str, dict[str, PlaylistSummary]] = {}
         self.items: dict[tuple[str, str], list[PlaylistItem]] = {}
         for key, page in self.raw.items():
@@ -94,11 +95,17 @@ class FixtureProvider:
                         for item in self.raw[f"{owner}/{pid}"]["items"]
                     ]
 
-    def _call(self, method: str) -> None:
+    def _call(self, method: str, **arguments: object) -> None:
         self.calls[method] += 1
+        self.call_log.append((method, arguments))
         fault = self.faults
         if fault and fault.method == method and self.calls[method] == fault.nth:
             raise map_api_error(fault.status, fault.reason)
+
+    def reset_calls(self) -> None:
+        """Reset both observability views and the numbered fault sequence."""
+        self.calls.clear()
+        self.call_log.clear()
 
     def _owner(self, account: AccountRef) -> str:
         key = account.principal_key
@@ -107,21 +114,25 @@ class FixtureProvider:
         return key
 
     async def get_videos(self, video_ids: Sequence[str]) -> VideoBatch:
-        self._call("get_videos")
+        if len(video_ids) > 50:
+            raise map_api_error(400, "invalidParameter")
+        self._call("get_videos", video_ids=tuple(video_ids))
         return VideoBatch(
             tuple(self.videos[i] for i in video_ids if i in self.videos),
             tuple(i for i in video_ids if i not in self.videos),
         )
 
     async def get_channels(self, channel_ids: Sequence[str]) -> ChannelBatch:
-        self._call("get_channels")
+        if len(channel_ids) > 50:
+            raise map_api_error(400, "invalidParameter")
+        self._call("get_channels", channel_ids=tuple(channel_ids))
         return ChannelBatch(
             tuple(self.channels[i] for i in channel_ids if i in self.channels),
             tuple(i for i in channel_ids if i not in self.channels),
         )
 
     async def resolve_channel(self, ref: ChannelRef) -> Channel | None:
-        self._call("resolve_channel")
+        self._call("resolve_channel", ref=ref)
         if ref.kind == "id":
             return self.channels.get(ref.value)
         return next(
@@ -129,7 +140,7 @@ class FixtureProvider:
                 c
                 for c in self.channels.values()
                 if (
-                    (c.handle or "").casefold() == ref.value.casefold()
+                    (c.handle or "").casefold() == ("@" + ref.value.removeprefix("@")).casefold()
                     if ref.kind == "handle"
                     else c.username == ref.value
                 )
@@ -140,23 +151,33 @@ class FixtureProvider:
     async def search_channels(
         self, query: str, *, max_results: int = 50, page_token: str | None = None
     ) -> ChannelSearchPage:
-        self._call("search_channels")
         if not 1 <= max_results <= 50:
             raise map_api_error(400, "invalidParameter")
-        ids = self.raw.get("fr2/search.synthetic", {}).get(query.casefold(), [])
-        tokens = {f"FAKE_channel_{i}": i for i in range(1, len(ids))}
+        self._call("search_channels", query=query, max_results=max_results, page_token=page_token)
+        topic = query.strip().casefold()
+        synthetic_ids = self.raw.get("fr2/search.synthetic", {}).get(topic, [])
+        if synthetic_ids:
+            ids = synthetic_ids
+            tokens = {f"FAKE_channel_{i}": i for i in range(1, len(ids))}
+            cursor_prefix = "FAKE_channel_"
+        else:
+            pages = [self.raw.get(f"search.channels/{topic}-{n}", {}) for n in (1, 2)]
+            ids = [item["id"]["channelId"] for page in pages for item in page.get("items", [])]
+            tokens = {f"FAKE_channel_{topic}_{n}": n for n in range(1, len(ids))}
+            cursor_prefix = f"FAKE_channel_{topic}_"
         if page_token is not None and page_token not in tokens:
             raise map_api_error(400, "invalidParameter")
         start = tokens[page_token] if page_token else 0
         end = start + max_results
         return ChannelSearchPage(
-            tuple(ids[start:end]), f"FAKE_channel_{end}" if end < len(ids) else None
+            tuple(ids[start:end]),
+            f"{cursor_prefix}{end}" if end < len(ids) else None,
         )
 
     async def search_videos(
         self, query: str, *, max_results: int = 50, page_token: str | None = None
     ) -> SearchPage:
-        self._call("search_videos")
+        self._call("search_videos", query=query, max_results=max_results, page_token=page_token)
         if not 0 <= max_results <= 50:
             raise map_api_error(400, "invalidParameter")
         normalized = query.strip().casefold()
@@ -186,7 +207,7 @@ class FixtureProvider:
     async def list_liked_videos(
         self, account: AccountRef, *, limit: int = 1000
     ) -> list[VideoMetadata]:
-        self._call("list_liked_videos")
+        self._call("list_liked_videos", account=account, limit=limit)
         owner = self._owner(account)
         if limit < 0:
             raise map_api_error(400, "invalidParameter")
@@ -196,7 +217,7 @@ class FixtureProvider:
         ]
 
     async def list_subscriptions(self, account: AccountRef) -> list[Subscription]:
-        self._call("list_subscriptions")
+        self._call("list_subscriptions", account=account)
         owner = self._owner(account)
         return [
             Subscription(
@@ -207,7 +228,7 @@ class FixtureProvider:
         ]
 
     async def get_own_channel(self, account: AccountRef) -> Channel:
-        self._call("get_own_channel")
+        self._call("get_own_channel", account=account)
         raw = self.raw[f"{self._owner(account)}/channel"]
         if "error" in raw:
             error = raw["error"]
@@ -215,7 +236,7 @@ class FixtureProvider:
         return normalize.channel(raw["items"][0])
 
     async def list_playlists(self, account: AccountRef) -> list[PlaylistSummary]:
-        self._call("list_playlists")
+        self._call("list_playlists", account=account)
         return list(self.playlists.get(self._owner(account), {}).values())
 
     def _playlist_items(self, account: AccountRef, pid: str) -> list[PlaylistItem]:
@@ -227,13 +248,19 @@ class FixtureProvider:
     async def list_playlist_items(
         self, account: AccountRef, playlist_id: str
     ) -> list[PlaylistItem]:
-        self._call("list_playlist_items")
+        self._call("list_playlist_items", account=account, playlist_id=playlist_id)
         return self._playlist_items(account, playlist_id).copy()
 
     async def create_playlist(
         self, account: AccountRef, title: str, description: str, visibility: str
     ) -> str:
-        self._call("create_playlist")
+        self._call(
+            "create_playlist",
+            account=account,
+            title=title,
+            description=description,
+            visibility=visibility,
+        )
         await self.get_own_channel(account)
         if visibility not in {"private", "public", "unlisted"}:
             raise map_api_error(400, "invalidParameter")
@@ -246,7 +273,9 @@ class FixtureProvider:
     async def insert_playlist_item(
         self, account: AccountRef, playlist_id: str, video_id: str
     ) -> str:
-        self._call("insert_playlist_item")
+        self._call(
+            "insert_playlist_item", account=account, playlist_id=playlist_id, video_id=video_id
+        )
         items = self._playlist_items(account, playlist_id)
         if video_id not in self.videos:
             raise map_api_error(404, "videoNotFound")
