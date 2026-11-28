@@ -19,6 +19,7 @@ class VideoMetadata:
     default_audio_language: str | None
     category_id: str | None
     view_count: int | None
+    channel_title: str | None = None
 
 
 @dataclass(frozen=True)
@@ -41,12 +42,6 @@ class VideoBatch:
 class ChannelBatch:
     channels: tuple[Channel, ...]
     unavailable_ids: tuple[str, ...]
-
-
-@dataclass(frozen=True)
-class ChannelSearchPage:
-    channel_ids: tuple[str, ...]
-    next_page_token: str | None
 
 
 @dataclass(frozen=True)
@@ -76,3 +71,9 @@ class PlaylistItem:
     video_id: str
     position: int
     playlist_item_added_at: datetime | None
+
+
+@dataclass(frozen=True)
+class ChannelSearchPage:
+    channel_ids: tuple[str, ...]
+    next_page_token: str | None

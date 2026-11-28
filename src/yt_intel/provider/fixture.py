@@ -3,7 +3,7 @@
 import json
 from collections import Counter
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -54,6 +54,18 @@ class FixtureProvider:
             for page in (self.raw["channels.list"], self.raw.get("fr2/channels.synthetic", {}))
             for item in page.get("items", [])
         }
+        for vid, video in self.videos.items():
+            channel = self.channels.get(video.channel_id)
+            if video.channel_title is None and channel is not None:
+                self.videos[vid] = replace(video, channel_title=channel.title)
+        self.video_search_topics = sorted(
+            (
+                key.removeprefix("search.list/").removesuffix("-1")
+                for key in self.raw
+                if key.startswith("search.list/") and key.endswith("-1")
+            ),
+            key=lambda topic: (-len(topic), topic),
+        )
         self.faults = faults
         self.calls: Counter[str] = Counter()
         self.call_log: list[tuple[str, dict[str, object]]] = []
@@ -143,25 +155,24 @@ class FixtureProvider:
             raise map_api_error(400, "invalidParameter")
         self._call("search_channels", query=query, max_results=max_results, page_token=page_token)
         topic = query.strip().casefold()
+        synthetic_searches = self.raw.get("fr2/search.synthetic", {})
         page_keys = [f"search.channels/{topic}-{n}" for n in (1, 2)]
-        if any(key in self.raw for key in page_keys):
+        if topic in synthetic_searches:
+            ids = synthetic_searches[topic]
+            tokens = {f"FAKE_channel_{i}": i for i in range(1, len(ids))}
+            cursor_prefix = "FAKE_channel_"
+        else:
             pages = [self.raw.get(key, {}) for key in page_keys]
             ids = [item["id"]["channelId"] for page in pages for item in page.get("items", [])]
             tokens = {f"FAKE_channel_{topic}_{n}": n for n in range(1, len(ids))}
-            generic_fixture = True
-        else:
-            ids = self.raw.get("fr2/search.synthetic", {}).get(topic, [])
-            tokens = {f"FAKE_channel_{i}": i for i in range(1, len(ids))}
-            generic_fixture = False
+            cursor_prefix = f"FAKE_channel_{topic}_"
         if page_token is not None and page_token not in tokens:
             raise map_api_error(400, "invalidParameter")
         start = tokens[page_token] if page_token else 0
         end = start + max_results
         return ChannelSearchPage(
             tuple(ids[start:end]),
-            (f"FAKE_channel_{topic}_{end}" if generic_fixture else f"FAKE_channel_{end}")
-            if end < len(ids)
-            else None,
+            f"{cursor_prefix}{end}" if end < len(ids) else None,
         )
 
     async def search_videos(
@@ -170,7 +181,15 @@ class FixtureProvider:
         self._call("search_videos", query=query, max_results=max_results, page_token=page_token)
         if not 0 <= max_results <= 50:
             raise map_api_error(400, "invalidParameter")
-        topic = query.strip().lower()
+        normalized = query.strip().casefold()
+        topic = next(
+            (
+                topic
+                for topic in self.video_search_topics
+                if normalized == topic or normalized.startswith(topic + " ")
+            ),
+            normalized,
+        )
         first = self.raw.get(f"search.list/{topic}-1", {})
         second = self.raw.get(f"search.list/{topic}-2", {}) if first.get("nextPageToken") else {}
         ids = [item["id"]["videoId"] for page in (first, second) for item in page.get("items", [])]

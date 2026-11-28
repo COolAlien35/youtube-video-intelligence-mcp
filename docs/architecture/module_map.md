@@ -104,3 +104,20 @@ The registered MCP tool passes the verified principal and channel reference to S
 A deterministic query combines the seed title and available keywords. The workflow drops the seed, repeated IDs and unavailable records. The proposed channel weights are 40% title, 40% description and 20% keywords, with no category contribution because category is absent from the channel model. TF-IDF cosine scores are computed per field across the seed and surviving pool. Ties use ascending channel ID. Search results are bounded and do not represent the full YouTube catalogue.
 
 The fixture implementation uses the existing gated provider factory. Canonical result rows in SQLite carry a principal key, a handle lookup value and a 24-hour expiry. The cache reader checks both original fetch time and expiry. The current channel-specific cache and ranking adapters keep FR-2 runnable while A and C deliver their shared implementations. Maintainers should run the isolation, quota, ordering and MCP schema tests again after substituting those dependencies. Pool size and weights await team agreement. [Interface decision](https://github.com/COolAlien35/youtube-video-intelligence-mcp/issues/61) · [Tool contract](../tools/similar_channels.md)
+
+## FR-1 video discovery
+
+```mermaid
+flowchart LR
+  A[Verified principal and canonical seed] --> B[Workflow limiter]
+  B --> C{Scoped cache hit?}
+  C -->|Yes| R[Return result]
+  C -->|No| Q[Reserve both quota buckets]
+  Q --> S[Resolve exact seed]
+  S --> P[Search one page and batch candidate details]
+  P --> F[Exclude seed, duplicates and unavailable IDs]
+  F --> T[Rank, explain and cache]
+  T --> R
+```
+
+The one-page bound matches FR-2. A cold request reserves up to 102 common units and one search call under the repository cost table. Settlement charges attempted operations and returns the unused reservation. The principal-scoped result cache defaults to 24 hours. Descriptions contribute to similarity only. Explanation text uses bounded ranking terms and numeric field contributions. Equal scores sort by canonical ID. The fixture implementation extends the FR-2 ranker pending C's shared engine. [Tool contract](../tools/similar_videos.md)
