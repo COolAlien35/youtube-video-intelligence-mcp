@@ -48,9 +48,6 @@ async def test_shared_loader_rejects_unconnected_principal(tmp_path):
     assert result.get("ok") is False and result["error"]["code"] == "AUTH_EXPIRED_OR_REVOKED"
 
 
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError, reason="#117: disconnect omits account_* cache categories"
-)
 async def test_disconnect_purges_shared_loader_account_rows(tmp_path):
     async with account_app(tmp_path, shared_loader_factory=loader_factory) as ctx:
         await ctx.connect("alpha")
