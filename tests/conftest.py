@@ -11,10 +11,17 @@ from yt_intel.provider.fixture import FixtureProvider
 ROOT = Path(__file__).resolve().parent
 
 
+def pytest_configure(config: pytest.Config) -> None:
+    config.addinivalue_line("markers", "benchmark: in-memory performance acceptance")
+
+
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     for item in items:
         path = item.path.relative_to(ROOT)
         if path.as_posix() in {"test_smoke.py", "test_validate_traceability.py"}:
+            continue
+        if path.parts[0] == "performance":
+            item.add_marker(pytest.mark.benchmark)
             continue
         if len(path.parts) < 2 or path.parts[0] not in {"unit", "integration", "e2e"}:
             raise pytest.UsageError(f"Unclassified test {path}: use unit, integration or e2e")
