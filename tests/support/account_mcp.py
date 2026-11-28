@@ -61,7 +61,7 @@ def account_provider(sets):
 
 
 @asynccontextmanager
-async def account_app(tmp_path, *, sets=None, **overrides):
+async def account_app(tmp_path, *, sets=None, shared_loader_factory=None, **overrides):
     issuer = FakeIssuer()
     settings = Settings(
         _env_file=None,
@@ -81,9 +81,10 @@ async def account_app(tmp_path, *, sets=None, **overrides):
         lambda event, p: ledger.record(event, principal=p),
     )
     verifier = JwtVerifier(issuer.issuer, "FAKE_audience", lambda: issuer.jwks)
-    app = create_app(settings, verifier=verifier, google_link=link)
+    shared_loader = shared_loader_factory(engine, settings) if shared_loader_factory else None
+    app = create_app(settings, verifier=verifier, google_link=link, account_loader=shared_loader)
 
-    async def call(user, name="engagement_analysis", args=None):
+    async def call(user, name="engagement_analysis", args=None, *, require_envelope=True):
         async with (
             httpx2.AsyncClient(
                 transport=httpx2.ASGITransport(app),
@@ -95,7 +96,9 @@ async def account_app(tmp_path, *, sets=None, **overrides):
         ):
             await session.initialize()
             result = await session.call_tool(name, args or {})
-            assert result.structured_content is not None
+            if not require_envelope and result.structured_content is None:
+                return {"protocol_error": True}
+            assert result.structured_content is not None, result.content
             return result.structured_content
 
     try:
@@ -135,6 +138,7 @@ async def account_app(tmp_path, *, sets=None, **overrides):
                 provider=provider,
                 service=service,
                 engine=engine,
+                settings=settings,
                 google=google,
             )
     finally:

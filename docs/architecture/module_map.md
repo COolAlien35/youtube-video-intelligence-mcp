@@ -96,3 +96,20 @@ The pinned MCP SDK exposes a token verifier hook. An ASGI wrapper applies the sa
 The application access log records the URL path and request ID. Configure upstream access logs to omit callback query strings, which contain single-use codes and state. The public policy routes read the repository's privacy and deletion documents, so source deployments must include the docs directory.
 
 The offline transport test links three accounts across two service principals in SQLite, denies a cross-principal disconnect and verifies that removing one grant preserves both unrelated grants. [JWT and middleware](https://github.com/COolAlien35/youtube-video-intelligence-mcp/pull/49) · [Google client](https://github.com/COolAlien35/youtube-video-intelligence-mcp/pull/51) · [Browser binding](https://github.com/COolAlien35/youtube-video-intelligence-mcp/pull/52) · [MCP disconnect and isolation test](https://github.com/COolAlien35/youtube-video-intelligence-mcp/pull/59)
+
+## FR-1 video discovery
+
+```mermaid
+flowchart LR
+  A[Verified principal and canonical seed] --> B[Workflow limiter]
+  B --> C{Scoped cache hit?}
+  C -->|Yes| R[Return result]
+  C -->|No| Q[Reserve both quota buckets]
+  Q --> S[Resolve exact seed]
+  S --> P[Search one page and batch candidate details]
+  P --> F[Exclude seed, duplicates and unavailable IDs]
+  F --> T[Rank, explain and cache]
+  T --> R
+```
+
+The one-page bound matches FR-2. A cold request reserves up to 102 common units and one search call under the repository cost table. Settlement charges attempted operations and returns the unused reservation. The principal-scoped result cache defaults to 24 hours. Descriptions contribute to similarity only. Explanation text uses bounded ranking terms and numeric field contributions. Equal scores sort by canonical ID. The fixture implementation extends the FR-2 ranker pending C's shared engine. [Tool contract](../tools/similar_videos.md)
