@@ -16,19 +16,19 @@ import logging
 from typing import TYPE_CHECKING
 
 from yt_intel.common.errors import PolicyGateClosedError
-from yt_intel.provider.write import (
-    ChannelInfo,
-    CreatedItem,
-    CreatedPlaylist,
-    PlaylistSummaryInfo,
-    RemotePlaylistItem,
-)
 
 if TYPE_CHECKING:
     from datetime import datetime
 
     from yt_intel.common.types import Principal
     from yt_intel.config.settings import Settings
+    from yt_intel.provider.write import (
+        ChannelInfo,
+        CreatedItem,
+        CreatedPlaylist,
+        PlaylistSummaryInfo,
+        RemotePlaylistItem,
+    )
     from yt_intel.security.token_source import TokenSource
 
 logger = logging.getLogger(__name__)

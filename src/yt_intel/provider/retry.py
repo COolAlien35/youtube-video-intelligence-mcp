@@ -9,14 +9,13 @@ from __future__ import annotations
 import asyncio
 import logging
 import random
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING
 
 from yt_intel.common.errors import AppError, ErrorCode
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
 
-T = TypeVar("T")
 logger = logging.getLogger(__name__)
 
 # Only these codes are considered transient and eligible for retry.
@@ -25,7 +24,7 @@ _RETRYABLE_CODES: frozenset[ErrorCode] = frozenset(
 )
 
 
-async def retry_transient_read(
+async def retry_transient_read[T](
     fn: Callable[[], Awaitable[T]],
     *,
     attempts: int = 3,
@@ -68,7 +67,7 @@ async def retry_transient_read(
 
     for attempt in range(attempts):
         try:
-            return await fn()  # type: ignore[return-value]
+            return await fn()
         except AppError as exc:
             if exc.code not in _RETRYABLE_CODES:
                 raise

@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import uuid
 from collections import Counter
-from datetime import datetime, timezone
-from typing import TYPE_CHECKING
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING, cast
 
 from yt_intel.common.errors import AppError, ErrorCode
 from yt_intel.provider.write import (
@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 
     from yt_intel.common.types import Principal
 
-_UTC = timezone.utc
+_UTC = UTC
 
 
 def _now_utc() -> datetime:
@@ -297,7 +297,7 @@ class FixtureWritePlaylistProvider:
                     RemotePlaylistItem(
                         playlist_item_id=str(entry["playlist_item_id"]),
                         video_id=str(entry["video_id"]),
-                        position=int(entry["position"]),  # type: ignore[arg-type]
+                        position=cast(int, entry["position"]),
                     )
                 )
         return tuple(results)
