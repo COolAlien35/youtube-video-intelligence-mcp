@@ -18,6 +18,7 @@ from yt_intel.operations.models import (
     parse_snapshot,
     per_workflow_common_cap,
 )
+from yt_intel.operations.reconciler import Reconciler
 from yt_intel.operations.repo import OperationRepo
 
 __all__ = [
@@ -31,6 +32,7 @@ __all__ = [
     "OutcomeUncertainError",
     "PlaylistExecutor",
     "ProposalTransitioner",
+    "Reconciler",
     "ReconciliationAmbiguousError",
     "ReconciliationOutcome",
     "ReconciliationResult",
