@@ -8,12 +8,16 @@ from mcp.server import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
 from yt_intel import __version__
+from yt_intel.account.loader import AccountSignalsLoader
 from yt_intel.common import AppError
 from yt_intel.common.logging import configure_logging
 from yt_intel.config import Settings, get_settings, validate_settings
 from yt_intel.provider.factory import build_provider
 from yt_intel.quota import PrincipalLimiter, QuotaPlanner, QuotaService
+from yt_intel.services.account_signal_adapter import AccountSignalAdapter
 from yt_intel.services.channel_ranking import RankingEngine, VideoRankingEngine
+from yt_intel.services.engagement import EngagementService
+from yt_intel.services.engagement_fixture import FixtureSignalsLoader
 from yt_intel.services.similar_channels import ChannelResultCache, SimilarChannelsService
 from yt_intel.services.similar_videos import SimilarVideosService
 from yt_intel.storage import get_engine, init_db
@@ -32,6 +36,7 @@ def create_app(
     *,
     verifier: JwtVerifier | None = None,
     google_link: GoogleLink | None = None,
+    account_loader: AccountSignalsLoader | None = None,
 ) -> FastAPI:
     config = get_settings() if settings is None else settings
     validate_settings(config)
@@ -75,6 +80,16 @@ def create_app(
                 provider = build_provider(config)
                 planner = QuotaPlanner(QuotaService(engine, config))
                 limiter = PrincipalLimiter(engine, config)
+                app.state.engagement = EngagementService(
+                    AccountSignalAdapter(account_loader)
+                    if account_loader is not None
+                    else FixtureSignalsLoader(engine, link, provider, planner, config),
+                    provider,
+                    engine,
+                    planner,
+                    limiter,
+                    link.lock if link else None,
+                )
                 app.state.similar_videos = SimilarVideosService(
                     provider, planner, limiter, engine, VideoRankingEngine()
                 )

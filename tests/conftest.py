@@ -6,6 +6,7 @@ import pytest
 
 from tests.support.fake_issuer import FakeIssuer
 from yt_intel.common.clock import FakeClock
+from yt_intel.provider.account_fixture import FixtureAccountProvider
 from yt_intel.provider.fixture import FixtureProvider
 
 ROOT = Path(__file__).resolve().parent
@@ -36,6 +37,16 @@ def fixtures_dir() -> Path:
 @pytest.fixture
 def fixture_provider(fixtures_dir: Path) -> FixtureProvider:
     return FixtureProvider(fixtures_dir)
+
+
+@pytest.fixture
+def account_provider_two_principals(
+    fixtures_dir: Path, principal_a: Any, principal_b: Any
+) -> FixtureAccountProvider:
+    return FixtureAccountProvider(
+        {principal_a.key: "set_a", principal_b.key: "set_b"},
+        fixtures_dir=fixtures_dir.parent / "account",
+    )
 
 
 @pytest.fixture
