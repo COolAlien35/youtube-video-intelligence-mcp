@@ -38,7 +38,13 @@ def test_tool_catalogue():
     [
         handler
         for handler in TOOLS
-        if handler.__name__ not in {"disconnect_google", "similar_channels", "similar_videos"}
+        if handler.__name__
+        not in {
+            "disconnect_google",
+            "engagement_analysis",
+            "similar_channels",
+            "similar_videos",
+        }
     ],
 )
 def test_stub(handler):

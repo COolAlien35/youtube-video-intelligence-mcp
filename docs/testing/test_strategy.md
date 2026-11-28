@@ -34,4 +34,41 @@ Freeze a synthetic query set, candidate catalogue and relevance judgments before
 
 ## Phase 2 collection
 
+## Phase 4 and 5 Person C evidence
+
+Shared ranking uses seeded, offline examples and independent numerical golden
+checks, permutation/tie/duplicate tests and a 100-candidate, 40-run benchmark.
+See [ranking contract](../ranking.md). The benchmark reports nearest-rank P95
+against a five-second ceiling; it does not certify live API latency.
+
+Account acceptance runs the real MCP transport and fake OAuth/JWT flows. The
+FR-4 suite exercises UTC periods, all duration band edges, enrichment, missing
+categories, invalid timestamps, coverage/truncation, insufficient data, quota
+denial and reauthorization. `account_security` extends Demo G to independent
+fetches, tenant cache rows, foreign playlists, disconnect/reconnect and DEBUG
+server logs. A temporary unscoped cache mutant must fail the isolation oracle.
+Client-side protocol debug records are excluded from the server-log assertion;
+server and server-dependency records are included. No network API is needed.
+
+Run focused checks with:
+
+```powershell
+uv run pytest tests/unit/ranking tests/unit/provider -q
+uv run pytest tests/performance/test_ranking_benchmark.py -s
+uv run pytest tests/integration/test_engagement_flow.py tests/integration/account_security -q -rx
+uv run pytest tests/integration/test_recommendations_flow.py -q -rs
+python scripts/validate_traceability.py --strict
+```
+
+Nine FR-3 cases are dependency-skipped while B's service is absent (#118).
+The proposed FR-3 result fields and harness/provider integration need B's
+confirmation before activation. These skips provide no acceptance evidence.
+The shared-loader structured-reauthorization regression is a strict expected
+failure for #117; unexpected success fails CI so the marker must be removed
+when fixed. D's published account-cache purge correction now passes C's real
+disconnect regression. Neither phase is signed off by this document.
+
+See [review and merge sequence](phase45_person_c_review.md) for dependencies
+and [tracking issue #107](https://github.com/COolAlien35/youtube-video-intelligence-mcp/issues/107).
+
 Use tests/unit/<module>/, tests/integration/<module>/ and tests/e2e/ with unique test_<module>_<topic>.py names. The shared conftest assigns markers from the path and rejects unclassified tests except the two Phase 1 root files. Use fixture_provider for independent per-test writes, fixtures_dir for raw responses, frozen_clock for deterministic UTC and settings_factory for test-only Settings overrides.
