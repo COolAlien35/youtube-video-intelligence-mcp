@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "SYNV_900005"
+      }
+    },
+    {
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "SYNV_900006"
+      }
+    },
+    {
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "SYNV_900007"
+      }
+    },
+    {
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "SYNV_900002"
+      }
+    },
+    {
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "SYNV_999998"
+      }
+    },
+    {
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "SYNV_999999"
+      }
+    }
+  ],
+  "pageInfo": {
+    "totalResults": 6,
+    "resultsPerPage": 6
+  }
+}
