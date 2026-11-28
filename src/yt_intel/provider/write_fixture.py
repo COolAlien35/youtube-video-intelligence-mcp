@@ -297,7 +297,7 @@ class FixtureWritePlaylistProvider:
                     RemotePlaylistItem(
                         playlist_item_id=str(entry["playlist_item_id"]),
                         video_id=str(entry["video_id"]),
-                        position=cast(int, entry["position"]),
+                        position=cast("int", entry["position"]),
                     )
                 )
         return tuple(results)
