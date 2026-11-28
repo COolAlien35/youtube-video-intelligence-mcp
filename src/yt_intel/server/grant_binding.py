@@ -48,7 +48,14 @@ class StoredGrants:
                 delete(CacheEntryRecord).where(
                     CacheEntryRecord.principal_key == principal.key,
                     CacheEntryRecord.category.in_(
-                        ("engagement_signals", "engagement_video_details")
+                        (
+                            "engagement_signals",
+                            "engagement_video_details",
+                            "account_liked",
+                            "account_subscriptions",
+                            "account_playlists",
+                            "account_playlist_items",
+                        )
                     ),
                 )
             )
