@@ -4,16 +4,25 @@ from typing import Any
 
 import pytest
 
+from tests.support.fake_issuer import FakeIssuer
 from yt_intel.common.clock import FakeClock
+from yt_intel.provider.account_fixture import FixtureAccountProvider
 from yt_intel.provider.fixture import FixtureProvider
 
 ROOT = Path(__file__).resolve().parent
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    config.addinivalue_line("markers", "benchmark: in-memory performance acceptance")
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     for item in items:
         path = item.path.relative_to(ROOT)
         if path.as_posix() in {"test_smoke.py", "test_validate_traceability.py"}:
+            continue
+        if path.parts[0] == "performance":
+            item.add_marker(pytest.mark.benchmark)
             continue
         if len(path.parts) < 2 or path.parts[0] not in {"unit", "integration", "e2e"}:
             raise pytest.UsageError(f"Unclassified test {path}: use unit, integration or e2e")
@@ -31,6 +40,16 @@ def fixture_provider(fixtures_dir: Path) -> FixtureProvider:
 
 
 @pytest.fixture
+def account_provider_two_principals(
+    fixtures_dir: Path, principal_a: Any, principal_b: Any
+) -> FixtureAccountProvider:
+    return FixtureAccountProvider(
+        {principal_a.key: "set_a", principal_b.key: "set_b"},
+        fixtures_dir=fixtures_dir.parent / "account",
+    )
+
+
+@pytest.fixture
 def frozen_clock() -> FakeClock:
     return FakeClock(datetime(2026, 1, 1, tzinfo=UTC))
 
@@ -43,3 +62,32 @@ def settings_factory() -> Any:
         return Settings(**({"_env_file": None, "environment": "test"} | overrides))
 
     return make
+
+
+@pytest.fixture(scope="session")
+def issuer() -> FakeIssuer:
+    return FakeIssuer()
+
+
+@pytest.fixture
+def principal_a(issuer: FakeIssuer) -> Any:
+    from yt_intel.common import Principal
+
+    return Principal(issuer.issuer, "user_alpha")
+
+
+@pytest.fixture
+def principal_b(issuer: FakeIssuer) -> Any:
+    from yt_intel.common import Principal
+
+    return Principal(issuer.issuer, "user_beta")
+
+
+@pytest.fixture
+def auth_headers_a(issuer: FakeIssuer) -> dict[str, str]:
+    return {"Authorization": f"Bearer {issuer.mint('user_alpha')}"}
+
+
+@pytest.fixture
+def auth_headers_b(issuer: FakeIssuer) -> dict[str, str]:
+    return {"Authorization": f"Bearer {issuer.mint('user_beta')}"}

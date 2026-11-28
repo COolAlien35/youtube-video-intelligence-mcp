@@ -1,0 +1,41 @@
+{
+  "items": [
+    {
+      "id": "SYNITEM_set_a_0",
+      "snippet": {
+        "playlistId": "PLSYN_set_a_0",
+        "position": 0,
+        "resourceId": {
+          "videoId": "SYNV_170000"
+        },
+        "publishedAt": "not-a-time"
+      }
+    },
+    {
+      "id": "SYNITEM_set_a_1",
+      "snippet": {
+        "playlistId": "PLSYN_set_a_0",
+        "position": 1,
+        "resourceId": {
+          "videoId": "SYNV_170001"
+        },
+        "publishedAt": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "SYNITEM_set_a_2",
+      "snippet": {
+        "playlistId": "PLSYN_set_a_0",
+        "position": 2,
+        "resourceId": {
+          "videoId": "SYNV_170002"
+        },
+        "publishedAt": "2026-01-01T05:30:00+05:30"
+      }
+    }
+  ],
+  "pageInfo": {
+    "totalResults": 3,
+    "resultsPerPage": 3
+  }
+}

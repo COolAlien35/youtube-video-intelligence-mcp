@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "id": "SYNSUB_injection_0",
+      "snippet": {
+        "title": "A-ONLY studio",
+        "resourceId": {
+          "channelId": "UCSYN0000000000000000017"
+        },
+        "publishedAt": "2025-12-31T23:59:59Z"
+      }
+    },
+    {
+      "id": "SYNSUB_injection_1",
+      "snippet": {
+        "title": "A-ONLY studio",
+        "resourceId": {
+          "channelId": "UCSYN0000000000000000017"
+        },
+        "publishedAt": "2026-01-01T00:00:00Z"
+      }
+    }
+  ],
+  "pageInfo": {
+    "totalResults": 2,
+    "resultsPerPage": 2
+  }
+}
