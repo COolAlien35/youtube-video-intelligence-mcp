@@ -1,5 +1,6 @@
 """Playlist write operations, journaling, execution, and reconciliation (Phase 6)."""
 
+from yt_intel.operations.executor import PlaylistExecutor
 from yt_intel.operations.migration import migrate_operations_tables
 from yt_intel.operations.models import (
     ApprovedSnapshotCopy,
@@ -28,6 +29,7 @@ __all__ = [
     "OperationState",
     "OperationStatus",
     "OutcomeUncertainError",
+    "PlaylistExecutor",
     "ProposalTransitioner",
     "ReconciliationAmbiguousError",
     "ReconciliationOutcome",
