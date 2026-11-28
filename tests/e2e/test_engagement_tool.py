@@ -1,5 +1,6 @@
 import json
 import secrets
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -111,6 +112,27 @@ async def test_account_metrics_schema_isolation_and_disconnect(tmp_path):
             assert (await call("alpha", "engagement_analysis", playlist))["data"]["enrichment"][
                 "available"
             ] > 0
+            now = datetime.now(UTC)
+            with session_scope(engine) as db:
+                for user in ("alpha", "beta"):
+                    principal = issuer.verifier().verify(issuer.mint(user))
+                    for category in (
+                        "account_liked",
+                        "account_subscriptions",
+                        "account_playlists",
+                        "account_playlist_items",
+                    ):
+                        db.add(
+                            CacheEntryRecord(
+                                principal_key=principal.key,
+                                category=category,
+                                canonical_resource_id=f"cache-{category}",
+                                account_ref=None,
+                                fetched_at=now,
+                                expires_at=now + timedelta(hours=24),
+                                payload="{}",
+                            )
+                        )
             assert (await call("alpha", "disconnect_google", {"account_ref": "user_alpha"}))["ok"]
             assert (await call("alpha", "engagement_analysis", args))["error"][
                 "code"
@@ -126,5 +148,17 @@ async def test_account_metrics_schema_isolation_and_disconnect(tmp_path):
                 ) == {"consent_granted": 2, "consent_revoked": 1}
                 owners = set(db.scalars(select(CacheEntryRecord.principal_key)))
                 assert owners == {issuer.verifier().verify(issuer.mint("beta")).key}
+                assert set(
+                    db.scalars(
+                        select(CacheEntryRecord.category).where(
+                            CacheEntryRecord.category.like("account_%")
+                        )
+                    )
+                ) == {
+                    "account_liked",
+                    "account_subscriptions",
+                    "account_playlists",
+                    "account_playlist_items",
+                }
     finally:
         engine.dispose()
