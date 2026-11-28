@@ -1,7 +1,6 @@
 import json
 
 import pytest
-
 from scripts.check_skill_traces import EVALS, check
 
 

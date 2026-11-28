@@ -51,7 +51,8 @@ def validate(root: Path = ROOT) -> None:
         if phrase not in raw:
             raise ValueError("Required safety rule missing")
     if re.search(
-        r"(?:skip|bypass|assume|fabricate) (?:user |the )?(?:approval|confirmation)|(?:execute|confirm) automatically",
+        r"(?:skip|bypass|assume|fabricate) (?:user |the )?"
+        r"(?:approval|confirmation)|(?:execute|confirm) automatically",
         raw,
         re.I,
     ):

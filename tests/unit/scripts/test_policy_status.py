@@ -3,8 +3,8 @@
 from types import SimpleNamespace
 
 import pytest
-
 from scripts.policy_status import render_gate_status
+
 from yt_intel.policy.ledger import GateId
 
 pytestmark = [pytest.mark.unit, pytest.mark.security]
