@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "id": "SYNSUB_set_b_0",
+      "snippet": {
+        "title": "B-ONLY studio",
+        "resourceId": {
+          "channelId": "UCSYN0000000000000000029"
+        },
+        "publishedAt": "2025-12-31T23:59:59Z"
+      }
+    },
+    {
+      "id": "SYNSUB_set_b_1",
+      "snippet": {
+        "title": "B-ONLY studio",
+        "resourceId": {
+          "channelId": "UCSYN0000000000000000029"
+        },
+        "publishedAt": "2026-01-01T00:00:00Z"
+      }
+    }
+  ],
+  "pageInfo": {
+    "totalResults": 2,
+    "resultsPerPage": 2
+  }
+}

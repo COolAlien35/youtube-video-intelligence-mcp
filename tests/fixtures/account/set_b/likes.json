@@ -1,0 +1,158 @@
+{
+  "items": [
+    {
+      "kind": "youtube#video",
+      "id": "SYNV_290000",
+      "snippet": {
+        "title": "B-ONLY optics 0",
+        "description": "B-ONLY lens experiment",
+        "tags": [
+          "optics",
+          "light"
+        ],
+        "categoryId": "27",
+        "channelId": "UCSYN0000000000000000029",
+        "channelTitle": "B-ONLY studio",
+        "publishedAt": "2025-12-31T23:59:59Z"
+      },
+      "contentDetails": {
+        "duration": "PT599S"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "id": "SYNV_290001",
+      "snippet": {
+        "title": "B-ONLY optics 1",
+        "description": "B-ONLY lens experiment",
+        "tags": [
+          "optics",
+          "light"
+        ],
+        "categoryId": "28",
+        "channelId": "UCSYN0000000000000000029",
+        "channelTitle": "B-ONLY studio",
+        "publishedAt": "2026-01-01T00:00:00Z"
+      },
+      "contentDetails": {
+        "duration": "PT600S"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "id": "SYNV_290002",
+      "snippet": {
+        "title": "B-ONLY optics 2",
+        "description": "B-ONLY lens experiment",
+        "tags": [
+          "optics",
+          "light"
+        ],
+        "categoryId": "28",
+        "channelId": "UCSYN0000000000000000029",
+        "channelTitle": "B-ONLY studio",
+        "publishedAt": "2026-01-01T05:30:00+05:30"
+      },
+      "contentDetails": {
+        "duration": "PT1799S"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "id": "SYNV_290003",
+      "snippet": {
+        "title": "B-ONLY optics 3",
+        "description": "B-ONLY lens experiment",
+        "tags": [
+          "optics",
+          "light"
+        ],
+        "categoryId": "27",
+        "channelId": "UCSYN0000000000000000029",
+        "channelTitle": "B-ONLY studio",
+        "publishedAt": "2025-12-31T16:00:00-08:00"
+      },
+      "contentDetails": {
+        "duration": "PT1800S"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "id": "SYNV_290004",
+      "snippet": {
+        "title": "B-ONLY optics 4",
+        "description": "B-ONLY lens experiment",
+        "tags": [
+          "optics",
+          "light"
+        ],
+        "categoryId": "28",
+        "channelId": "UCSYN0000000000000000029",
+        "channelTitle": "B-ONLY studio",
+        "publishedAt": "2025-12-31T23:59:59Z"
+      },
+      "contentDetails": {
+        "duration": "PT3599S"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "id": "SYNV_290005",
+      "snippet": {
+        "title": "B-ONLY optics 5",
+        "description": "B-ONLY lens experiment",
+        "tags": [
+          "optics",
+          "light"
+        ],
+        "categoryId": "28",
+        "channelId": "UCSYN0000000000000000029",
+        "channelTitle": "B-ONLY studio",
+        "publishedAt": "2026-01-01T00:00:00Z"
+      },
+      "contentDetails": {
+        "duration": "PT3600S"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "id": "SYNV_290006",
+      "snippet": {
+        "title": "B-ONLY optics 6",
+        "description": "B-ONLY lens experiment",
+        "tags": [
+          "optics",
+          "light"
+        ],
+        "categoryId": "28",
+        "channelId": "UCSYN0000000000000000029",
+        "channelTitle": "B-ONLY studio",
+        "publishedAt": "2026-01-01T05:30:00+05:30"
+      },
+      "contentDetails": {
+        "duration": "PT3601S"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "id": "SYNV_290007",
+      "snippet": {
+        "title": "B-ONLY optics 7",
+        "description": "B-ONLY lens experiment",
+        "tags": [
+          "optics",
+          "light"
+        ],
+        "categoryId": "27",
+        "channelId": "UCSYN0000000000000000029",
+        "channelTitle": "B-ONLY studio",
+        "publishedAt": "2025-12-31T16:00:00-08:00"
+      },
+      "contentDetails": {}
+    }
+  ],
+  "pageInfo": {
+    "totalResults": 8,
+    "resultsPerPage": 8
+  }
+}
