@@ -40,7 +40,7 @@ def inspect_value(value: Any, key: str, resource: str) -> None:
                 "account_unusable_signals",
             }:
                 pattern = ID_PATTERNS["videoId"]
-            elif resource in {"channel", "channels.list"}:
+            elif resource in {"channel", "channels.list", "channels.synthetic"}:
                 pattern = ID_PATTERNS["channelId"]
             elif resource.startswith("subscriptions"):
                 pattern = r"SYNSUB_[\w-]+"
