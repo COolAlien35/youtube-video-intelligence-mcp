@@ -43,6 +43,12 @@ class ChannelBatch:
 
 
 @dataclass(frozen=True)
+class ChannelSearchPage:
+    channel_ids: tuple[str, ...]
+    next_page_token: str | None
+
+
+@dataclass(frozen=True)
 class SearchPage:
     video_ids: tuple[str, ...]
     next_page_token: str | None
