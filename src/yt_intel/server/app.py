@@ -8,9 +8,16 @@ from mcp.server import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
 from yt_intel import __version__
+from yt_intel.account.loader import AccountSignalsLoader
 from yt_intel.common import AppError
 from yt_intel.common.logging import configure_logging
 from yt_intel.config import Settings, get_settings, validate_settings
+from yt_intel.provider.factory import build_provider
+from yt_intel.quota import PrincipalLimiter, QuotaPlanner, QuotaService
+from yt_intel.services.account_signal_adapter import AccountSignalAdapter
+from yt_intel.services.engagement import EngagementService
+from yt_intel.services.engagement_fixture import FixtureSignalsLoader
+from yt_intel.storage import get_engine, init_db
 from yt_intel.tools.registry import register_tools
 
 from .auth import AuthMiddleware, JwtVerifier
@@ -26,6 +33,7 @@ def create_app(
     *,
     verifier: JwtVerifier | None = None,
     google_link: GoogleLink | None = None,
+    account_loader: AccountSignalsLoader | None = None,
 ) -> FastAPI:
     config = get_settings() if settings is None else settings
     validate_settings(config)
@@ -63,7 +71,24 @@ def create_app(
             transport.router.lifespan_context(transport),
         ):
             app.state.google_link = link
-            yield
+            engine = get_engine(config)
+            try:
+                init_db(engine)
+                provider = build_provider(config)
+                planner = QuotaPlanner(QuotaService(engine, config))
+                app.state.engagement = EngagementService(
+                    AccountSignalAdapter(account_loader)
+                    if account_loader is not None
+                    else FixtureSignalsLoader(engine, link, provider, planner, config),
+                    provider,
+                    engine,
+                    planner,
+                    PrincipalLimiter(engine, config),
+                    link.lock if link else None,
+                )
+                yield
+            finally:
+                engine.dispose()
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.add_exception_handler(AppError, handle_app_error)
