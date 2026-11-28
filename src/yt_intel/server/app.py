@@ -15,8 +15,11 @@ from yt_intel.config import Settings, get_settings, validate_settings
 from yt_intel.provider.factory import build_provider
 from yt_intel.quota import PrincipalLimiter, QuotaPlanner, QuotaService
 from yt_intel.services.account_signal_adapter import AccountSignalAdapter
+from yt_intel.services.channel_ranking import RankingEngine, VideoRankingEngine
 from yt_intel.services.engagement import EngagementService
 from yt_intel.services.engagement_fixture import FixtureSignalsLoader
+from yt_intel.services.similar_channels import ChannelResultCache, SimilarChannelsService
+from yt_intel.services.similar_videos import SimilarVideosService
 from yt_intel.storage import get_engine, init_db
 from yt_intel.tools.registry import register_tools
 
@@ -76,6 +79,7 @@ def create_app(
                 init_db(engine)
                 provider = build_provider(config)
                 planner = QuotaPlanner(QuotaService(engine, config))
+                limiter = PrincipalLimiter(engine, config)
                 app.state.engagement = EngagementService(
                     AccountSignalAdapter(account_loader)
                     if account_loader is not None
@@ -83,8 +87,18 @@ def create_app(
                     provider,
                     engine,
                     planner,
-                    PrincipalLimiter(engine, config),
+                    limiter,
                     link.lock if link else None,
+                )
+                app.state.similar_videos = SimilarVideosService(
+                    provider, planner, limiter, engine, VideoRankingEngine()
+                )
+                app.state.similar_channels = SimilarChannelsService(
+                    provider,
+                    planner,
+                    limiter,
+                    ChannelResultCache(engine),
+                    RankingEngine(),
                 )
                 yield
             finally:
