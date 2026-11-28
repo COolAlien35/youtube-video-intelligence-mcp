@@ -3,7 +3,6 @@
 from pathlib import Path
 
 import pytest
-
 from scripts.check_docs import check_docs, registry_tool_names, settings_env_vars
 
 pytestmark = [pytest.mark.unit]
