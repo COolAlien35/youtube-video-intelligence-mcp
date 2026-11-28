@@ -7,6 +7,7 @@ from .models import (
     AccountRef,
     Channel,
     ChannelBatch,
+    ChannelSearchPage,
     PlaylistItem,
     PlaylistSummary,
     SearchPage,
@@ -33,6 +34,12 @@ class YouTubeProvider(Protocol):
 
     async def get_channels(self, channel_ids: Sequence[str]) -> ChannelBatch:
         """Return channels in requested order and identify absent IDs."""
+        ...
+
+    async def search_channels(
+        self, query: str, *, max_results: int = 50, page_token: str | None = None
+    ) -> ChannelSearchPage:
+        """Return bounded channel references. Reserve search quota before calling."""
         ...
 
     async def resolve_channel(self, ref: ChannelRef) -> Channel | None:
