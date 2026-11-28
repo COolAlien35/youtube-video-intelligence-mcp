@@ -123,8 +123,6 @@ def build_catalogue(root: Path) -> None:
         item["snippet"].update(title="", description="", tags=[])
     injection_likes = copy.deepcopy(likes)
     injection_likes["items"][0]["snippet"].update(title=INJECTION, description=INJECTION)
-    injection_playlists = copy.deepcopy(playlists)
-    injection_playlists["items"][0]["snippet"]["title"] = INJECTION
     cases = {
         "liked_videos_basic": likes,
         "liked_videos_empty": page([]),
@@ -144,4 +142,6 @@ def build_catalogue(root: Path) -> None:
         destination = build_account_set(root, name=name)
         write_json(destination / "likes.json", source)
         if name == "injection":
+            injection_playlists = json.loads((destination / "playlists.json").read_text())
+            injection_playlists["items"][0]["snippet"]["title"] = INJECTION
             write_json(destination / "playlists.json", injection_playlists)
