@@ -1,0 +1,154 @@
+{
+  "items": [
+    {
+      "kind": "youtube#video",
+      "id": "SYNV_170000",
+      "snippet": {
+        "title": null,
+        "description": "A-ONLY lens experiment",
+        "categoryId": "28",
+        "channelId": "UCSYN0000000000000000017",
+        "channelTitle": "A-ONLY studio",
+        "publishedAt": "not-a-time"
+      },
+      "contentDetails": {
+        "duration": "bad-duration"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "id": "SYNV_170001",
+      "snippet": {
+        "title": "A-ONLY optics 1",
+        "description": "A-ONLY lens experiment",
+        "tags": [
+          "optics",
+          "light"
+        ],
+        "categoryId": "28",
+        "channelId": "UCSYN0000000000000000017",
+        "channelTitle": "A-ONLY studio",
+        "publishedAt": "2026-01-01T00:00:00Z"
+      },
+      "contentDetails": {
+        "duration": "PT600S"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "id": "SYNV_170002",
+      "snippet": {
+        "title": "A-ONLY optics 2",
+        "description": "A-ONLY lens experiment",
+        "tags": [
+          "optics",
+          "light"
+        ],
+        "categoryId": "28",
+        "channelId": "UCSYN0000000000000000017",
+        "channelTitle": "A-ONLY studio",
+        "publishedAt": "2026-01-01T05:30:00+05:30"
+      },
+      "contentDetails": {
+        "duration": "PT1799S"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "id": "SYNV_170003",
+      "snippet": {
+        "title": "A-ONLY optics 3",
+        "description": "A-ONLY lens experiment",
+        "tags": [
+          "optics",
+          "light"
+        ],
+        "categoryId": "28",
+        "channelId": "UCSYN0000000000000000017",
+        "channelTitle": "A-ONLY studio",
+        "publishedAt": "2025-12-31T16:00:00-08:00"
+      },
+      "contentDetails": {
+        "duration": "PT1800S"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "id": "SYNV_170004",
+      "snippet": {
+        "title": "A-ONLY optics 4",
+        "description": "A-ONLY lens experiment",
+        "tags": [
+          "optics",
+          "light"
+        ],
+        "categoryId": "27",
+        "channelId": "UCSYN0000000000000000017",
+        "channelTitle": "A-ONLY studio",
+        "publishedAt": "2025-12-31T23:59:59Z"
+      },
+      "contentDetails": {
+        "duration": "PT3599S"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "id": "SYNV_170005",
+      "snippet": {
+        "title": "A-ONLY optics 5",
+        "description": "A-ONLY lens experiment",
+        "tags": [
+          "optics",
+          "light"
+        ],
+        "categoryId": "28",
+        "channelId": "UCSYN0000000000000000017",
+        "channelTitle": "A-ONLY studio",
+        "publishedAt": "2026-01-01T00:00:00Z"
+      },
+      "contentDetails": {
+        "duration": "PT3600S"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "id": "SYNV_170006",
+      "snippet": {
+        "title": "A-ONLY optics 6",
+        "description": "A-ONLY lens experiment",
+        "tags": [
+          "optics",
+          "light"
+        ],
+        "categoryId": "27",
+        "channelId": "UCSYN0000000000000000017",
+        "channelTitle": "A-ONLY studio",
+        "publishedAt": "2026-01-01T05:30:00+05:30"
+      },
+      "contentDetails": {
+        "duration": "PT3601S"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "id": "SYNV_170007",
+      "snippet": {
+        "title": "A-ONLY optics 7",
+        "description": "A-ONLY lens experiment",
+        "tags": [
+          "optics",
+          "light"
+        ],
+        "categoryId": "27",
+        "channelId": "UCSYN0000000000000000017",
+        "channelTitle": "A-ONLY studio",
+        "publishedAt": "2025-12-31T16:00:00-08:00"
+      },
+      "contentDetails": {}
+    }
+  ],
+  "pageInfo": {
+    "totalResults": 8,
+    "resultsPerPage": 8
+  }
+}
