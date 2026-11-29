@@ -57,9 +57,7 @@ async def test_fixture_provider_fault_timeout_before_effect_no_side_effect() -> 
         faults=[Fault(op="create_playlist", at=1, kind="timeout_before_effect")]
     )
     with pytest.raises(AppError) as exc_info:
-        await provider.create_playlist(
-            _P, title="T", description="d", privacy="private"
-        )
+        await provider.create_playlist(_P, title="T", description="d", privacy="private")
     assert exc_info.value.code == ErrorCode.UPSTREAM_ERROR
 
     # No playlist should have been stored
@@ -75,9 +73,7 @@ async def test_fixture_provider_fault_timeout_after_success_has_side_effect() ->
         faults=[Fault(op="create_playlist", at=1, kind="timeout_after_success")]
     )
     with pytest.raises(AppError) as exc_info:
-        await provider.create_playlist(
-            _P, title="Hidden", description="d", privacy="private"
-        )
+        await provider.create_playlist(_P, title="Hidden", description="d", privacy="private")
     assert exc_info.value.code == ErrorCode.UPSTREAM_ERROR
 
     # Playlist WAS stored (timeout_after_success)
@@ -92,12 +88,8 @@ async def test_fixture_provider_find_playlists_by_title_and_date() -> None:
     provider = FixtureWritePlaylistProvider()
 
     before = datetime.now(UTC)
-    pl1 = await provider.create_playlist(
-        _P, title="Alpha", description="d", privacy="private"
-    )
-    _ = await provider.create_playlist(
-        _P, title="Beta", description="d", privacy="private"
-    )
+    pl1 = await provider.create_playlist(_P, title="Alpha", description="d", privacy="private")
+    _ = await provider.create_playlist(_P, title="Beta", description="d", privacy="private")
 
     # Only title match
     results = await provider.find_playlists(_P, title="Alpha", created_after=before)
@@ -122,9 +114,7 @@ async def test_fixture_provider_quota_exceeded_fault() -> None:
         faults=[Fault(op="insert_playlist_item", at=1, kind="quota_exceeded")]
     )
     with pytest.raises(AppError) as exc_info:
-        await provider.insert_playlist_item(
-            _P, playlist_id="PL_x", video_id="vid1", position=0
-        )
+        await provider.insert_playlist_item(_P, playlist_id="PL_x", video_id="vid1", position=0)
     assert exc_info.value.code == ErrorCode.QUOTA_EXCEEDED
 
 
@@ -133,9 +123,7 @@ async def test_fixture_provider_invalid_grant_fault() -> None:
         faults=[Fault(op="create_playlist", at=1, kind="invalid_grant")]
     )
     with pytest.raises(ReauthorizationRequiredError):
-        await provider.create_playlist(
-            _P, title="T", description="d", privacy="private"
-        )
+        await provider.create_playlist(_P, title="T", description="d", privacy="private")
 
 
 async def test_fixture_provider_fault_fires_only_on_matching_call() -> None:
@@ -144,27 +132,19 @@ async def test_fixture_provider_fault_fires_only_on_matching_call() -> None:
         faults=[Fault(op="insert_playlist_item", at=2, kind="permanent_error")]
     )
     # First insert succeeds
-    item = await provider.insert_playlist_item(
-        _P, playlist_id="PL_x", video_id="v1", position=0
-    )
+    item = await provider.insert_playlist_item(_P, playlist_id="PL_x", video_id="v1", position=0)
     assert item.video_id == "v1"
     # Second insert faults
     with pytest.raises(AppError) as exc_info:
-        await provider.insert_playlist_item(
-            _P, playlist_id="PL_x", video_id="v2", position=1
-        )
+        await provider.insert_playlist_item(_P, playlist_id="PL_x", video_id="v2", position=1)
     assert exc_info.value.code == ErrorCode.UPSTREAM_ERROR
 
 
 async def test_fixture_provider_principals_isolated() -> None:
     """Items stored for one principal must not appear for another."""
     provider = FixtureWritePlaylistProvider()
-    pl = await provider.create_playlist(
-        _P, title="shared", description="", privacy="private"
-    )
-    await provider.insert_playlist_item(
-        _P, playlist_id=pl.playlist_id, video_id="v1", position=0
-    )
+    pl = await provider.create_playlist(_P, title="shared", description="", privacy="private")
+    await provider.insert_playlist_item(_P, playlist_id=pl.playlist_id, video_id="v1", position=0)
     # Same playlist_id, different principal
     items = await provider.list_playlist_items(_P2, pl.playlist_id)
     assert len(items) == 0
