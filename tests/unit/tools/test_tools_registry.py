@@ -40,8 +40,11 @@ def test_tool_catalogue():
         for handler in TOOLS
         if handler.__name__
         not in {
+            "confirm_execute_playlist",
             "disconnect_google",
             "engagement_analysis",
+            "operation_status",
+            "propose_playlist",
             "recommendations",
             "similar_channels",
             "similar_videos",

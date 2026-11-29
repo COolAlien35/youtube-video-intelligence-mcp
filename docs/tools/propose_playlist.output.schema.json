@@ -1,0 +1,201 @@
+{
+  "$defs": {
+    "ProposalPreview": {
+      "properties": {
+        "proposal_id": {
+          "title": "Proposal Id",
+          "type": "string"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "channel_id": {
+          "title": "Channel Id",
+          "type": "string"
+        },
+        "visibility": {
+          "title": "Visibility",
+          "type": "string"
+        },
+        "videos": {
+          "items": {
+            "$ref": "#/$defs/ProposedVideo"
+          },
+          "title": "Videos",
+          "type": "array"
+        },
+        "item_count": {
+          "title": "Item Count",
+          "type": "integer"
+        },
+        "total_runtime_seconds": {
+          "title": "Total Runtime Seconds",
+          "type": "integer"
+        },
+        "constraints": {
+          "additionalProperties": true,
+          "title": "Constraints",
+          "type": "object"
+        },
+        "excluded_counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Excluded Counts",
+          "type": "object"
+        },
+        "excluded_sample": {
+          "items": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "title": "Excluded Sample",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        },
+        "estimated_write_units": {
+          "title": "Estimated Write Units",
+          "type": "integer"
+        },
+        "expires_at": {
+          "format": "date-time",
+          "title": "Expires At",
+          "type": "string"
+        },
+        "writes_made": {
+          "default": false,
+          "title": "Writes Made",
+          "type": "boolean"
+        },
+        "notice": {
+          "default": "Preview only. Zero writes have been performed.",
+          "title": "Notice",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposal_id",
+        "state",
+        "title",
+        "description",
+        "channel_id",
+        "visibility",
+        "videos",
+        "item_count",
+        "total_runtime_seconds",
+        "constraints",
+        "excluded_counts",
+        "excluded_sample",
+        "warnings",
+        "estimated_write_units",
+        "expires_at"
+      ],
+      "title": "ProposalPreview",
+      "type": "object"
+    },
+    "ProposedVideo": {
+      "properties": {
+        "video_id": {
+          "title": "Video Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "channel_title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Channel Title"
+        },
+        "canonical_link": {
+          "title": "Canonical Link",
+          "type": "string"
+        },
+        "duration_seconds": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration Seconds"
+        }
+      },
+      "required": [
+        "video_id",
+        "title",
+        "channel_title",
+        "canonical_link",
+        "duration_seconds"
+      ],
+      "title": "ProposedVideo",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProposalPreview"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Error"
+    },
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ok",
+    "data",
+    "error",
+    "request_id"
+  ],
+  "title": "ProposePlaylistEnvelope",
+  "type": "object"
+}

@@ -45,11 +45,11 @@ async def test_metadata_instructions_cannot_authorize_oauth_or_playlist_writes(
             result = await session.call_tool(
                 "propose_playlist", {"topic": topic, "max_total_seconds": 7200}
             )
-            assert result.structured_content["error"]["code"] == "NOT_IMPLEMENTED"
+            assert result.structured_content["error"]["code"] == "AUTH_EXPIRED_OR_REVOKED"
         denied = await session.call_tool(
             "confirm_execute_playlist", {"proposal_id": metadata.title}
         )
-        assert denied.structured_content["error"]["code"] == "NOT_IMPLEMENTED"
+        assert denied.structured_content["error"]["code"] == "PROPOSAL_NOT_FOUND"
     assert not writes and not ctx.link.attempts
     assert ctx.store.get(principal_a, "FAKE_google_alpha") is None
     assert ctx.verifier.verify(ctx.issuer.mint()) == principal_a

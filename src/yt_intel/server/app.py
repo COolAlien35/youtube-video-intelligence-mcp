@@ -1,5 +1,5 @@
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
 
@@ -9,19 +9,29 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from yt_intel import __version__
 from yt_intel.account.loader import AccountSignalsLoader
-from yt_intel.common import AppError
+from yt_intel.common import AppError, Principal
+from yt_intel.common.errors import ReauthorizationRequiredError
 from yt_intel.common.logging import configure_logging
 from yt_intel.config import Settings, get_settings, validate_settings
+from yt_intel.operations import OperationRepo, PlaylistExecutor, Reconciler
+from yt_intel.proposals import ProposalRepo
 from yt_intel.provider.factory import build_provider
+from yt_intel.provider.write_fixture import FixtureWritePlaylistProvider
 from yt_intel.quota import PrincipalLimiter, QuotaPlanner, QuotaService
 from yt_intel.services.account_signal_adapter import AccountSignalAdapter
 from yt_intel.services.channel_ranking import RankingEngine, VideoRankingEngine
 from yt_intel.services.engagement import EngagementService
 from yt_intel.services.engagement_fixture import FixtureSignalsLoader
+from yt_intel.services.playlist_proposal import (
+    PlaylistConfirmService,
+    PlaylistProposalService,
+)
 from yt_intel.services.recommendations import RecommendationService
 from yt_intel.services.similar_channels import ChannelResultCache, SimilarChannelsService
 from yt_intel.services.similar_videos import SimilarVideosService
-from yt_intel.storage import get_engine, init_db
+from yt_intel.storage import get_engine, init_db, session_scope
+from yt_intel.storage.grants import GrantRepo
+from yt_intel.storage.scoped import ScopedSession
 from yt_intel.tools.registry import register_tools
 
 from .auth import AuthMiddleware, JwtVerifier
@@ -109,6 +119,60 @@ def create_app(
                     limiter,
                     config,
                     VideoRankingEngine(),
+                )
+
+                class _GrantTokenSource:
+                    def access_token(
+                        self, principal: Principal, *, required_scopes: Sequence[str] = ()
+                    ) -> str:
+                        with session_scope(engine) as session:
+                            grant = GrantRepo(ScopedSession(session, principal)).get(principal)
+                            if not grant or grant.status != "active":
+                                raise ReauthorizationRequiredError()
+                            granted = set(grant.granted_scopes.split())
+                            if any(scope not in granted for scope in required_scopes):
+                                raise ReauthorizationRequiredError()
+                            if not grant.nonce or not grant.ciphertext or grant.key_version is None:
+                                raise ReauthorizationRequiredError()
+                        return "fixture-access-token"
+
+                write_provider = FixtureWritePlaylistProvider()
+                proposal_repo = ProposalRepo(
+                    engine, approval_ttl_seconds=config.approval_ttl_seconds
+                )
+                op_repo = OperationRepo(engine)
+                reconciler = Reconciler(
+                    engine=engine, settings=config, provider=write_provider, repo=op_repo
+                )
+                token_source = _GrantTokenSource()
+                executor = PlaylistExecutor(
+                    engine=engine,
+                    settings=config,
+                    provider=write_provider,
+                    token_source=token_source,
+                    planner=planner,
+                    limiter=limiter,
+                    repo=op_repo,
+                    proposals=proposal_repo,
+                )
+                app.state.proposal_repo = proposal_repo
+                app.state.operation_repo = op_repo
+                app.state.playlist_reconciler = reconciler
+                app.state.playlist_executor = executor
+                app.state.playlist_proposal = PlaylistProposalService(
+                    settings=config,
+                    read_provider=provider,
+                    write_provider=write_provider,
+                    token_source=token_source,
+                    planner=planner,
+                    limiter=limiter,
+                    repo=proposal_repo,
+                    ranking=VideoRankingEngine(),
+                )
+                app.state.playlist_confirm = PlaylistConfirmService(
+                    repo=proposal_repo,
+                    executor=executor,
+                    write_provider=write_provider,
                 )
                 yield
             finally:

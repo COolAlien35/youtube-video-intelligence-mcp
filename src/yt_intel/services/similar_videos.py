@@ -13,6 +13,7 @@ from sqlalchemy.engine import Engine
 from yt_intel.cache.store import CacheStore
 from yt_intel.common import Principal
 from yt_intel.common.ids import parse_video_id
+from yt_intel.common.untrusted import sanitize_untrusted
 from yt_intel.provider.base import YouTubeProvider
 from yt_intel.provider.models import VideoMetadata
 from yt_intel.quota import PrincipalLimiter, QuotaPlan, QuotaPlanner, batched_lookup_units, cost_of
@@ -26,10 +27,22 @@ from .video_seed import resolve_seed
 CACHE_KIND = "similar_videos_v1"
 
 
+class SeedMetadata(BaseModel):
+    """Sanitized, untrusted seed metadata for skill synopsis generation."""
+
+    title: str
+    channel_title: str | None = None
+    tags: tuple[str, ...] = ()
+    description: str = ""
+    untrusted: bool = True
+    label: str = "untrusted_youtube_metadata"
+
+
 class VideoRef(BaseModel):
     id: str
     title: str
     canonical_link: str
+    metadata: SeedMetadata | None = None
 
 
 class RankedVideo(VideoRef):
@@ -58,9 +71,22 @@ def search_query(seed: VideoMetadata) -> str:
     return " ".join(dict.fromkeys(terms))[:160].strip()
 
 
-def _ref(video: VideoMetadata) -> VideoRef:
+def _ref(video: VideoMetadata, *, include_metadata: bool = False) -> VideoRef:
+    metadata = (
+        SeedMetadata(
+            title=sanitize_untrusted(video.title, max_len=150),
+            channel_title=(sanitize_untrusted(video.channel_title or "", max_len=80) or None),
+            tags=tuple(sanitize_untrusted(t, max_len=64) for t in (video.tags or ())[:20]),
+            description=sanitize_untrusted(video.description, max_len=1000),
+        )
+        if include_metadata
+        else None
+    )
     return VideoRef(
-        id=video.id, title=video.title, canonical_link=f"https://www.youtube.com/watch?v={video.id}"
+        id=video.id,
+        title=video.title,
+        canonical_link=f"https://www.youtube.com/watch?v={video.id}",
+        metadata=metadata,
     )
 
 
@@ -145,7 +171,7 @@ class SimilarVideosService:
                 for r in ranked
             ]
             result = SimilarVideosResult(
-                seed=_ref(seed),
+                seed=_ref(seed, include_metadata=True),
                 items=items,
                 candidates_considered=len(videos),
                 weights_applied=asdict(weights),

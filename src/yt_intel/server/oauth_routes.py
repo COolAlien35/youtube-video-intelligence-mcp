@@ -65,7 +65,7 @@ class GoogleLink:
         self.attempts: dict[str, Attempt] = {}
         self.lock = asyncio.Lock()
 
-    def start(self, principal: Principal) -> RedirectResponse:
+    def start(self, principal: Principal, *, include_write_scope: bool = False) -> RedirectResponse:
         now = self.now()
         self.attempts = {k: v for k, v in self.attempts.items() if v.expires > now}
         if len(self.attempts) >= 1024:
@@ -73,8 +73,11 @@ class GoogleLink:
         state, cookie = new_state(), new_state()
         verifier, challenge = new_pkce_pair()
         self.attempts[cookie] = Attempt(principal, state, verifier, now + 300)
+        url = self.google.build_auth_url(state, challenge)
+        if include_write_scope:
+            url = f"{url}&include_granted_scopes=true"
         response = RedirectResponse(
-            self.google.build_auth_url(state, challenge),
+            url,
             status_code=302,
             headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
         )
@@ -140,6 +143,11 @@ class GoogleLink:
             finally:
                 await to_thread.run_sync(self.store.delete, principal, account_ref)
                 await to_thread.run_sync(self.audit, "consent_revoked", principal)
+        engine = getattr(self.store, "engine", None)
+        if engine is not None:
+            from yt_intel.proposals import ProposalRepo
+
+            ProposalRepo(engine).purge_principal(principal)
         return {"disconnected": True, "remote_revocation_confirmed": revoked}
 
 
@@ -166,9 +174,15 @@ def install_routes(app: FastAPI, settings: Settings) -> None:
 
     @app.get("/oauth/google/start")
     async def start(request: Request) -> RedirectResponse:
-        if request.query_params.get("write") not in (None, "false", "0"):
+        write_param = request.query_params.get("write")
+        want_write = write_param in ("true", "1")
+        if write_param not in (None, "false", "0") and not (
+            want_write and settings.playlist_writes_enabled
+        ):
             raise AppError(ErrorCode.POLICY_GATE_CLOSED, "Playlist writes are unavailable")
-        return get_link(request.app.state).start(request.state.principal)
+        return get_link(request.app.state).start(
+            request.state.principal, include_write_scope=want_write
+        )
 
     @app.get(_CALLBACK)
     async def callback(request: Request) -> JSONResponse:

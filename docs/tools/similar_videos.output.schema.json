@@ -14,6 +14,17 @@
           "title": "Canonical Link",
           "type": "string"
         },
+        "metadata": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SeedMetadata"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "channel_title": {
           "anyOf": [
             {
@@ -55,6 +66,55 @@
         "explanation"
       ],
       "title": "RankedVideo",
+      "type": "object"
+    },
+    "SeedMetadata": {
+      "description": "Sanitized, untrusted seed metadata for skill synopsis generation.",
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "channel_title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Channel Title"
+        },
+        "tags": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "untrusted": {
+          "default": true,
+          "title": "Untrusted",
+          "type": "boolean"
+        },
+        "label": {
+          "default": "untrusted_youtube_metadata",
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "SeedMetadata",
       "type": "object"
     },
     "SimilarVideosResult": {
@@ -151,6 +211,17 @@
         "canonical_link": {
           "title": "Canonical Link",
           "type": "string"
+        },
+        "metadata": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SeedMetadata"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
