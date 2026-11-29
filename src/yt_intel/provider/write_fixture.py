@@ -81,9 +81,7 @@ class FixtureWritePlaylistProvider:
         self.calls[op] += 1
         return self._op_counts[k]
 
-    def _resolve_fault(
-        self, principal: Principal, op: str, call_index: int
-    ) -> FaultKind | None:
+    def _resolve_fault(self, principal: Principal, op: str, call_index: int) -> FaultKind | None:
         """Return the matching FaultKind or None."""
         for fault in self._faults:
             if fault.op != op:
