@@ -28,28 +28,32 @@ class _FakeTokenSource:
 def test_live_write_provider_raises_when_pol_04_closed() -> None:
     with pytest.raises(PolicyGateClosedError):
         LivePlaylistWriteProvider(
-            _FakeTokenSource(), _settings(pol_04_open=False)  # type: ignore[arg-type]
+            _FakeTokenSource(),
+            _settings(pol_04_open=False),  # type: ignore[arg-type]
         )
 
 
 def test_live_write_provider_raises_when_pol_05_closed() -> None:
     with pytest.raises(PolicyGateClosedError):
         LivePlaylistWriteProvider(
-            _FakeTokenSource(), _settings(pol_05_open=False)  # type: ignore[arg-type]
+            _FakeTokenSource(),
+            _settings(pol_05_open=False),  # type: ignore[arg-type]
         )
 
 
 def test_live_write_provider_raises_when_pol_08_closed() -> None:
     with pytest.raises(PolicyGateClosedError):
         LivePlaylistWriteProvider(
-            _FakeTokenSource(), _settings(pol_08_open=False)  # type: ignore[arg-type]
+            _FakeTokenSource(),
+            _settings(pol_08_open=False),  # type: ignore[arg-type]
         )
 
 
 def test_live_write_provider_raises_when_playlist_writes_disabled() -> None:
     with pytest.raises(PolicyGateClosedError):
         LivePlaylistWriteProvider(
-            _FakeTokenSource(), _settings(playlist_writes_enabled=False)  # type: ignore[arg-type]
+            _FakeTokenSource(),
+            _settings(playlist_writes_enabled=False),  # type: ignore[arg-type]
         )
 
 
