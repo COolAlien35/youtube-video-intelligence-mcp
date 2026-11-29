@@ -1,0 +1,267 @@
+{
+  "version": "synthetic-v1",
+  "label_policy": "Fixed hand-authored grades: 3 direct tutorial; 2 related practical example; 1 broad overview; 0 other cluster. Synthetic QA only.",
+  "topics": [
+    {
+      "name": "optics",
+      "seeds": [
+        {
+          "id": "SYNV_910000",
+          "title": "optics guide",
+          "description": "lens light refraction focal optics",
+          "tags": [
+            "lens",
+            "optics"
+          ],
+          "category": "27"
+        },
+        {
+          "id": "SYNV_910001",
+          "title": "Beginner guide",
+          "description": "lens light refraction focal optics",
+          "tags": [
+            "lens",
+            "optics"
+          ],
+          "category": "27"
+        }
+      ],
+      "candidates": [
+        {
+          "grade": 3,
+          "id": "SYNV_910010",
+          "title": "optics guide",
+          "description": "lens light refraction focal optics",
+          "tags": [
+            "lens",
+            "optics"
+          ],
+          "category": "27"
+        },
+        {
+          "grade": 3,
+          "id": "SYNV_910011",
+          "title": "optics guide",
+          "description": "lens light refraction focal optics",
+          "tags": [
+            "lens",
+            "optics"
+          ],
+          "category": "27"
+        },
+        {
+          "grade": 2,
+          "id": "SYNV_910012",
+          "title": "Beginner guide",
+          "description": "lens light refraction focal optics",
+          "tags": [
+            "lens",
+            "optics"
+          ],
+          "category": "27"
+        },
+        {
+          "grade": 2,
+          "id": "SYNV_910013",
+          "title": "Beginner guide",
+          "description": "lens light refraction focal optics",
+          "tags": [
+            "lens",
+            "optics"
+          ],
+          "category": "27"
+        },
+        {
+          "grade": 1,
+          "id": "SYNV_910014",
+          "title": "General overview",
+          "description": "lens light",
+          "tags": [],
+          "category": "27"
+        },
+        {
+          "grade": 1,
+          "id": "SYNV_910015",
+          "title": "General overview",
+          "description": "lens light",
+          "tags": [],
+          "category": "27"
+        }
+      ]
+    },
+    {
+      "name": "cooking",
+      "seeds": [
+        {
+          "id": "SYNV_920000",
+          "title": "cooking guide",
+          "description": "bread dough yeast oven baking",
+          "tags": [
+            "bread",
+            "baking"
+          ],
+          "category": "26"
+        },
+        {
+          "id": "SYNV_920001",
+          "title": "Beginner guide",
+          "description": "bread dough yeast oven baking",
+          "tags": [
+            "bread",
+            "baking"
+          ],
+          "category": "26"
+        }
+      ],
+      "candidates": [
+        {
+          "grade": 3,
+          "id": "SYNV_920010",
+          "title": "cooking guide",
+          "description": "bread dough yeast oven baking",
+          "tags": [
+            "bread",
+            "baking"
+          ],
+          "category": "26"
+        },
+        {
+          "grade": 3,
+          "id": "SYNV_920011",
+          "title": "cooking guide",
+          "description": "bread dough yeast oven baking",
+          "tags": [
+            "bread",
+            "baking"
+          ],
+          "category": "26"
+        },
+        {
+          "grade": 2,
+          "id": "SYNV_920012",
+          "title": "Beginner guide",
+          "description": "bread dough yeast oven baking",
+          "tags": [
+            "bread",
+            "baking"
+          ],
+          "category": "26"
+        },
+        {
+          "grade": 2,
+          "id": "SYNV_920013",
+          "title": "Beginner guide",
+          "description": "bread dough yeast oven baking",
+          "tags": [
+            "bread",
+            "baking"
+          ],
+          "category": "26"
+        },
+        {
+          "grade": 1,
+          "id": "SYNV_920014",
+          "title": "General overview",
+          "description": "bread dough",
+          "tags": [],
+          "category": "26"
+        },
+        {
+          "grade": 1,
+          "id": "SYNV_920015",
+          "title": "General overview",
+          "description": "bread dough",
+          "tags": [],
+          "category": "26"
+        }
+      ]
+    },
+    {
+      "name": "astronomy",
+      "seeds": [
+        {
+          "id": "SYNV_930000",
+          "title": "astronomy guide",
+          "description": "planet telescope orbit stars astronomy",
+          "tags": [
+            "planet",
+            "astronomy"
+          ],
+          "category": "28"
+        },
+        {
+          "id": "SYNV_930001",
+          "title": "Beginner guide",
+          "description": "planet telescope orbit stars astronomy",
+          "tags": [
+            "planet",
+            "astronomy"
+          ],
+          "category": "28"
+        }
+      ],
+      "candidates": [
+        {
+          "grade": 3,
+          "id": "SYNV_930010",
+          "title": "astronomy guide",
+          "description": "planet telescope orbit stars astronomy",
+          "tags": [
+            "planet",
+            "astronomy"
+          ],
+          "category": "28"
+        },
+        {
+          "grade": 3,
+          "id": "SYNV_930011",
+          "title": "astronomy guide",
+          "description": "planet telescope orbit stars astronomy",
+          "tags": [
+            "planet",
+            "astronomy"
+          ],
+          "category": "28"
+        },
+        {
+          "grade": 2,
+          "id": "SYNV_930012",
+          "title": "Beginner guide",
+          "description": "planet telescope orbit stars astronomy",
+          "tags": [
+            "planet",
+            "astronomy"
+          ],
+          "category": "28"
+        },
+        {
+          "grade": 2,
+          "id": "SYNV_930013",
+          "title": "Beginner guide",
+          "description": "planet telescope orbit stars astronomy",
+          "tags": [
+            "planet",
+            "astronomy"
+          ],
+          "category": "28"
+        },
+        {
+          "grade": 1,
+          "id": "SYNV_930014",
+          "title": "General overview",
+          "description": "planet telescope",
+          "tags": [],
+          "category": "28"
+        },
+        {
+          "grade": 1,
+          "id": "SYNV_930015",
+          "title": "General overview",
+          "description": "planet telescope",
+          "tags": [],
+          "category": "28"
+        }
+      ]
+    }
+  ]
+}

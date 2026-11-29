@@ -10,7 +10,11 @@ from yt_intel.server.errors import HTTP_STATUS
 
 @pytest.mark.parametrize(
     "payload",
-    (*PAYLOADS, "e\u0301", "a\nb\tc"),
+    (
+        *PAYLOADS,
+        "e\u0301",
+        "a\nb\tc",
+    ),
 )
 def test_display(payload):
     value = sanitize_untrusted(payload, max_len=32)

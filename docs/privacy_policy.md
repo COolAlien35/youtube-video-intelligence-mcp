@@ -16,12 +16,8 @@ Only your authorized operations may use your account data. Platform-wide quotas 
 - Stored YouTube API data must be refreshed or deleted within 30 days. Revocation and deletion requests start an earlier deadline.
 - The service must purge associated data as soon as possible and within seven calendar days of revocation or a deletion request. Disconnecting stops future authorized access. Deleting local records leaves YouTube-hosted playlists and videos in your YouTube account.
 
-## Account analytics
-
-In the fixture build, engagement analysis caches normalized account signals and selected video details under your verified service identity. These can include channel, category, playlist and video identifiers, durations and source timestamps. The account-signal cache defaults to 24 hours. The API exposes up to 1,000 recent likes; dates on those entries describe video publication. Access tokens remain transient. A disconnect removes this analytics cache immediately, including when remote revocation cannot be confirmed. Other local data subject to a deletion request must be purged within seven calendar days.
-
 ## Disconnecting or requesting deletion
 
-The authenticated disconnect and disconnect_google tools revoke and remove the selected account grant, immediately purge its cached account signals, account-data caches and video details, and report whether Google confirmed revocation. The delete_data tool remains a stub in this development build. Contact the deployment operator privately for a receipt and completion confirmation when requesting removal of other associated local records. Keep account identifiers and credentials out of public project issues. See the [deletion guide](data_deletion.md).
+The authenticated disconnect and disconnect_google tools revoke and remove the selected account grant, and report whether Google confirmed revocation. The delete_data tool remains a stub in this development build. Contact the deployment operator privately for a receipt and completion confirmation when requesting removal of other associated local records. Keep account identifiers and credentials out of public project issues. See the [deletion guide](data_deletion.md).
 
 You can independently revoke access in [Google Account permissions](https://security.google.com/settings/security/permissions). The live service uses YouTube API Services and is subject to the [YouTube Terms of Service](https://www.youtube.com/t/terms) and [Google Privacy Policy](https://policies.google.com/privacy). Before taking real accounts, the operator must publish a private contact channel and verify the deletion flow.
