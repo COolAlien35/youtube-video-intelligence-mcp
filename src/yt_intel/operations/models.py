@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from yt_intel.common.errors import AppError, ErrorCode
+from yt_intel.common.types import Principal
 
 if TYPE_CHECKING:
     from datetime import datetime
-
-    from yt_intel.common.types import Principal
 
 _CREATE_PLAYLIST_UNITS = 50
 _INSERT_ITEM_UNITS = 50
@@ -22,6 +22,13 @@ def estimate_write_units(n_items: int) -> int:
     if n_items < 0:
         raise ValueError("n_items must be >= 0")
     return _CREATE_PLAYLIST_UNITS + _INSERT_ITEM_UNITS * n_items
+
+
+def per_workflow_common_cap(daily_common_cap: int) -> int:
+    """Return the 20% per-workflow common-unit cap for *daily_common_cap*."""
+    if daily_common_cap <= 0:
+        raise ValueError("daily_common_cap must be > 0")
+    return daily_common_cap * 20 // 100
 
 
 class OperationState(StrEnum):
@@ -72,7 +79,7 @@ class ReconciliationAmbiguousError(AppError):
     def __init__(self, operation_id: str, match_count: int) -> None:
         super().__init__(
             ErrorCode.WRITE_UNCERTAIN,
-            "Reconciliation found multiple matching playlists; stopping without creating.",
+            "Reconciliation could not uniquely identify the playlist; stopping without creating.",
             details={"operation_id": operation_id, "match_count": match_count},
             retryable=False,
         )
@@ -123,6 +130,63 @@ class ApprovedSnapshotCopy:
     privacy: str
     video_ids: tuple[str, ...]
     digest: str
+
+
+def dump_snapshot(snapshot: ApprovedSnapshotSpec) -> str:
+    """Serialize *snapshot* to canonical JSON stored on the operation row."""
+    payload = {
+        "proposal_id": snapshot.proposal_id,
+        "issuer": snapshot.principal.issuer,
+        "subject": snapshot.principal.subject,
+        "google_sub": snapshot.google_sub,
+        "channel_id": snapshot.channel_id,
+        "title": snapshot.title,
+        "description": snapshot.description,
+        "privacy": snapshot.privacy,
+        "video_ids": list(snapshot.video_ids),
+        "digest": snapshot.digest,
+    }
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"))
+
+
+def parse_snapshot(raw: str) -> ApprovedSnapshotCopy:
+    """Parse snapshot JSON produced by :func:`dump_snapshot`."""
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ValueError("snapshot_json is not valid JSON") from exc
+    if not isinstance(data, dict):
+        raise ValueError("snapshot_json must be an object")
+    video_ids = data.get("video_ids")
+    if not isinstance(video_ids, list) or not all(
+        isinstance(video_id, str) for video_id in video_ids
+    ):
+        raise ValueError("snapshot video_ids must be a list of strings")
+    required = (
+        "proposal_id",
+        "issuer",
+        "subject",
+        "google_sub",
+        "channel_id",
+        "title",
+        "description",
+        "privacy",
+        "digest",
+    )
+    for key in required:
+        if not isinstance(data.get(key), str):
+            raise ValueError(f"snapshot field {key} must be a string")
+    return ApprovedSnapshotCopy(
+        proposal_id=data["proposal_id"],
+        principal=Principal(issuer=data["issuer"], subject=data["subject"]),
+        google_sub=data["google_sub"],
+        channel_id=data["channel_id"],
+        title=data["title"],
+        description=data["description"],
+        privacy=data["privacy"],
+        video_ids=tuple(video_ids),
+        digest=data["digest"],
+    )
 
 
 @runtime_checkable

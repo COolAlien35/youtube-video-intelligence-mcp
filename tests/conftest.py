@@ -51,6 +51,9 @@ def offline_test_guard(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def pytest_configure(config: pytest.Config) -> None:
     config.addinivalue_line("markers", "benchmark: in-memory performance acceptance")
+    config.addinivalue_line("markers", "demo: canonical synthetic Appendix demo acceptance")
+    config.addinivalue_line("markers", "regression: evidence for a tracked defect")
+    config.addinivalue_line("markers", "slow: repeated or larger offline validation")
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
@@ -74,6 +77,27 @@ def fixtures_dir() -> Path:
 @pytest.fixture
 def fixture_provider(fixtures_dir: Path) -> FixtureProvider:
     return FixtureProvider(fixtures_dir)
+
+
+@pytest.fixture
+def playlist_write_provider_factory() -> Any:
+    """Construct A's real fault-injecting provider once its dependency is installed."""
+
+    def make(*, faults: Any = ()) -> Any:
+        from yt_intel.provider.write_fixture import FixtureWritePlaylistProvider
+
+        return FixtureWritePlaylistProvider(faults=faults)
+
+    return make
+
+
+@pytest.fixture
+def proposal_flow() -> Any:
+    """Explicit future adapter gate: it must delegate to B's real repo/MCP harness."""
+    pytest.fail(
+        "#126: bind B's actual proposal MCP harness to proposal_flow; "
+        "never use a fake state machine"
+    )
 
 
 @pytest.fixture

@@ -14,7 +14,7 @@ from yt_intel.storage import session_scope
 from yt_intel.storage.models import CacheEntryRecord
 from yt_intel.storage.scoped import ScopedSession
 
-pytestmark = pytest.mark.security
+pytestmark = [pytest.mark.security, pytest.mark.regression]
 ARGS = {"source": "liked_videos", "period": PERIOD}
 
 

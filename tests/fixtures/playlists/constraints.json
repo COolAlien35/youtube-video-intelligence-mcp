@@ -1,0 +1,8 @@
+{
+  "topic": "optics",
+  "max_total_seconds": 7200,
+  "max_video_seconds": 1200,
+  "language": "en",
+  "max_items": 10,
+  "privacy": "private"
+}
