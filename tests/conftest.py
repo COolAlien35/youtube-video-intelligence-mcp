@@ -55,6 +55,14 @@ def playlist_write_provider_factory() -> Any:
 
 
 @pytest.fixture
+def proposal_flow() -> Any:
+    """Explicit future adapter gate: it must delegate to B's real repo/MCP harness."""
+    pytest.fail(
+        "#126: bind B's actual proposal MCP harness to proposal_flow; never use a fake state machine"
+    )
+
+
+@pytest.fixture
 def account_provider_two_principals(
     fixtures_dir: Path, principal_a: Any, principal_b: Any
 ) -> FixtureAccountProvider:
