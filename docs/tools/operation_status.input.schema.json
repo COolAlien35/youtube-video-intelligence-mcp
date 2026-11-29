@@ -1,0 +1,18 @@
+{
+  "properties": {
+    "operation_id": {
+      "title": "Operation Id",
+      "type": "string"
+    },
+    "resume": {
+      "default": false,
+      "title": "Resume",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "operation_id"
+  ],
+  "title": "operation_statusArguments",
+  "type": "object"
+}

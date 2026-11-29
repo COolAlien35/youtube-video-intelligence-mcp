@@ -425,6 +425,10 @@ async def test_resume_reserves_only_remaining_items(tmp_path: Path) -> None:
     assert partial.items[1].outcome is ItemOutcome.PENDING
     assert partial.committed_units == 100
 
+    reconciler = Reconciler(engine=engine, settings=settings, provider=provider, repo=repo)
+    reconciled = await reconciler.reconcile(principal, partial.operation_id)
+    assert reconciled.outcome is ReconciliationOutcome.CAN_RESUME
+
     final = await executor.resume(principal, partial.operation_id)
     assert final.state is OperationState.COMPLETED
     assert final.committed_units == 150

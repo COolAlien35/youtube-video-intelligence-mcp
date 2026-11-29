@@ -1,0 +1,64 @@
+{
+  "properties": {
+    "topic": {
+      "title": "Topic",
+      "type": "string"
+    },
+    "max_total_seconds": {
+      "title": "Max Total Seconds",
+      "type": "integer"
+    },
+    "max_video_seconds": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Video Seconds"
+    },
+    "language": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Language"
+    },
+    "visibility": {
+      "default": "private",
+      "title": "Visibility",
+      "type": "string"
+    },
+    "seed": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Seed"
+    },
+    "max_items": {
+      "default": 10,
+      "title": "Max Items",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "topic",
+    "max_total_seconds"
+  ],
+  "title": "propose_playlistArguments",
+  "type": "object"
+}

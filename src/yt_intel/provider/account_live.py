@@ -55,7 +55,11 @@ class LiveAccountProvider:
         *,
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
-        if not (settings.pol_04_open and settings.pol_05_open and settings.live_youtube_enabled):
+        from yt_intel.policy.gates import Capability, PolicyGates
+
+        if settings.live_youtube_enabled is not True or not PolicyGates.from_settings(
+            settings
+        ).live_youtube_allowed(Capability.ACCOUNT):
             raise PolicyGateClosedError(
                 "Live YouTube account provider requires POL-04, POL-05, and live_youtube_enabled"
             )

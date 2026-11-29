@@ -1,0 +1,272 @@
+{
+  "$defs": {
+    "ConfirmRejected": {
+      "properties": {
+        "proposal_id": {
+          "title": "Proposal Id",
+          "type": "string"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        },
+        "writes_made": {
+          "default": false,
+          "title": "Writes Made",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "proposal_id",
+        "state"
+      ],
+      "title": "ConfirmRejected",
+      "type": "object"
+    },
+    "ConfirmRoundOne": {
+      "properties": {
+        "status": {
+          "const": "input_required",
+          "default": "input_required",
+          "title": "Status",
+          "type": "string"
+        },
+        "proposal_id": {
+          "title": "Proposal Id",
+          "type": "string"
+        },
+        "approval_handle": {
+          "title": "Approval Handle",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "item_count": {
+          "title": "Item Count",
+          "type": "integer"
+        },
+        "total_runtime_seconds": {
+          "title": "Total Runtime Seconds",
+          "type": "integer"
+        },
+        "visibility": {
+          "title": "Visibility",
+          "type": "string"
+        },
+        "channel_id": {
+          "title": "Channel Id",
+          "type": "string"
+        },
+        "estimated_write_units": {
+          "title": "Estimated Write Units",
+          "type": "integer"
+        },
+        "expires_at": {
+          "format": "date-time",
+          "title": "Expires At",
+          "type": "string"
+        },
+        "options": {
+          "default": [
+            "approve",
+            "reject"
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Options",
+          "type": "array"
+        },
+        "writes_made": {
+          "default": false,
+          "title": "Writes Made",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "proposal_id",
+        "approval_handle",
+        "title",
+        "item_count",
+        "total_runtime_seconds",
+        "visibility",
+        "channel_id",
+        "estimated_write_units",
+        "expires_at"
+      ],
+      "title": "ConfirmRoundOne",
+      "type": "object"
+    },
+    "OperationItemOut": {
+      "properties": {
+        "position": {
+          "title": "Position",
+          "type": "integer"
+        },
+        "video_id": {
+          "title": "Video Id",
+          "type": "string"
+        },
+        "outcome": {
+          "title": "Outcome",
+          "type": "string"
+        },
+        "external_item_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "External Item Id"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error Code"
+        },
+        "attempts": {
+          "title": "Attempts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "position",
+        "video_id",
+        "outcome",
+        "external_item_id",
+        "error_code",
+        "attempts"
+      ],
+      "title": "OperationItemOut",
+      "type": "object"
+    },
+    "OperationStatusOut": {
+      "properties": {
+        "operation_id": {
+          "title": "Operation Id",
+          "type": "string"
+        },
+        "proposal_id": {
+          "title": "Proposal Id",
+          "type": "string"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        },
+        "channel_id": {
+          "title": "Channel Id",
+          "type": "string"
+        },
+        "external_playlist_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "External Playlist Id"
+        },
+        "planned_units": {
+          "title": "Planned Units",
+          "type": "integer"
+        },
+        "committed_units": {
+          "title": "Committed Units",
+          "type": "integer"
+        },
+        "resume_count": {
+          "title": "Resume Count",
+          "type": "integer"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/OperationItemOut"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "operation_id",
+        "proposal_id",
+        "state",
+        "channel_id",
+        "external_playlist_id",
+        "planned_units",
+        "committed_units",
+        "resume_count",
+        "items"
+      ],
+      "title": "OperationStatusOut",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ConfirmRoundOne"
+        },
+        {
+          "$ref": "#/$defs/ConfirmRejected"
+        },
+        {
+          "$ref": "#/$defs/OperationStatusOut"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Data"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Error"
+    },
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ok",
+    "data",
+    "error",
+    "request_id"
+  ],
+  "title": "ConfirmPlaylistEnvelope",
+  "type": "object"
+}

@@ -1,18 +1,36 @@
 """Project the shared loader's account models onto the FR-4 metric catalogue."""
 
-from collections.abc import Sequence
+from __future__ import annotations
 
-from yt_intel.account.loader import AccountSignalsLoader
+from typing import TYPE_CHECKING
+
 from yt_intel.account.types import SignalKind
 from yt_intel.analytics.engine import Observation, Source
 from yt_intel.common import AppError, ErrorCode, Principal
+from yt_intel.services.engagement_fixture import require_connected_account
 
 from .engagement import Coverage, LoadedSignals
 
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from sqlalchemy.engine import Engine
+
+    from yt_intel.account.loader import AccountSignalsLoader
+    from yt_intel.server.oauth_routes import GoogleLink
+
 
 class AccountSignalAdapter:
-    def __init__(self, loader: AccountSignalsLoader) -> None:
+    def __init__(
+        self,
+        loader: AccountSignalsLoader,
+        *,
+        engine: Engine | None = None,
+        link: GoogleLink | None = None,
+    ) -> None:
         self.loader = loader
+        self._engine = engine
+        self._link = link
 
     async def load(
         self,
@@ -22,6 +40,8 @@ class AccountSignalAdapter:
         playlist_ids: Sequence[str] = (),
         like_cap: int = 1000,
     ) -> dict[Source, LoadedSignals]:
+        if self._engine is not None:
+            await require_connected_account(self._engine, self._link, principal)
         (source,) = want
         signals = await self.loader.load(
             principal, frozenset({SignalKind(source)}), playlist_ids=playlist_ids, like_cap=like_cap
@@ -57,6 +77,18 @@ class AccountSignalAdapter:
             raise AppError(ErrorCode.UPSTREAM_ERROR, "Requested account signal set is unavailable")
         return {
             source: LoadedSignals(
-                items=rows, coverage=Coverage.model_validate(coverage, from_attributes=True)
+                items=rows,
+                coverage=Coverage(
+                    source=source,
+                    unit=coverage.unit,
+                    time_basis=coverage.time_basis or "",
+                    fetched_count=coverage.fetched_count,
+                    reported_total=coverage.reported_total,
+                    cap=coverage.cap,
+                    truncated=coverage.truncated,
+                    truncation_reason=coverage.truncation_reason,
+                    fetched_at=coverage.fetched_at,
+                    from_cache=coverage.from_cache,
+                ),
             )
         }

@@ -1,0 +1,88 @@
+{
+  "$defs": {
+    "DeleteDataResult": {
+      "properties": {
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "due_at": {
+          "format": "date-time",
+          "title": "Due At",
+          "type": "string"
+        },
+        "revoked_accounts": {
+          "title": "Revoked Accounts",
+          "type": "integer"
+        },
+        "purged_cache_rows": {
+          "title": "Purged Cache Rows",
+          "type": "integer"
+        },
+        "purged_proposals": {
+          "title": "Purged Proposals",
+          "type": "integer"
+        },
+        "purged_operations": {
+          "title": "Purged Operations",
+          "type": "integer"
+        },
+        "note": {
+          "default": "All local cached signals, proposals, approvals, operations, and Google grants for your account have been deleted. Playlists already created on YouTube remain on your YouTube account.",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "due_at",
+        "revoked_accounts",
+        "purged_cache_rows",
+        "purged_proposals",
+        "purged_operations"
+      ],
+      "title": "DeleteDataResult",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DeleteDataResult"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Error"
+    },
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ok",
+    "data",
+    "error",
+    "request_id"
+  ],
+  "title": "DeleteDataEnvelope",
+  "type": "object"
+}

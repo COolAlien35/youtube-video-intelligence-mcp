@@ -170,6 +170,30 @@ class ProposalItemRecord(Base):
     position: Mapped[int] = mapped_column(Integer, nullable=False)
     canonical_video_id: Mapped[str] = mapped_column(String(32), nullable=False)
     runtime_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class ApprovalRecord(Base):
+    """Hashed, single-use, time-limited MRTR approval handle bound to a proposal digest."""
+
+    __tablename__ = "approvals"
+
+    approval_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    proposal_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("proposals.proposal_id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    principal_key: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    account_ref: Mapped[str] = mapped_column(String(255), nullable=False)
+    channel_id: Mapped[str] = mapped_column(String(255), nullable=False)
+    digest: Mapped[str] = mapped_column(String(128), nullable=False)
+    handle_hash: Mapped[str] = mapped_column(String(128), nullable=False, unique=True)
+    request_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+    consumed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False, default=_utc_now)
     language: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
 

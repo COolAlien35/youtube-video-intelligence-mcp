@@ -116,6 +116,7 @@ async def account_app(tmp_path, *, sets=None, shared_loader_factory=None, **over
             service = app.state.engagement
             service.provider = provider
             service.loader.provider = provider
+            app.state.recommendations._provider = provider
 
             async def connect(user, *, scopes=None):
                 response = await browser.get(

@@ -1,0 +1,274 @@
+{
+  "$defs": {
+    "Coverage": {
+      "properties": {
+        "source": {
+          "enum": [
+            "liked_videos",
+            "subscriptions",
+            "playlist_items"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "time_basis": {
+          "title": "Time Basis",
+          "type": "string"
+        },
+        "fetched_count": {
+          "minimum": 0,
+          "title": "Fetched Count",
+          "type": "integer"
+        },
+        "reported_total": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reported Total"
+        },
+        "cap": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cap"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "truncation_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Truncation Reason"
+        },
+        "fetched_at": {
+          "format": "date-time",
+          "title": "Fetched At",
+          "type": "string"
+        },
+        "from_cache": {
+          "title": "From Cache",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source",
+        "unit",
+        "time_basis",
+        "fetched_count",
+        "reported_total",
+        "cap",
+        "truncated",
+        "truncation_reason",
+        "fetched_at",
+        "from_cache"
+      ],
+      "title": "Coverage",
+      "type": "object"
+    },
+    "RecommendationsResult": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/RecommendedVideo"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "insufficient_data": {
+          "default": false,
+          "title": "Insufficient Data",
+          "type": "boolean"
+        },
+        "insufficient_data_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Insufficient Data Reason"
+        },
+        "signals_used": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Signals Used",
+          "type": "object"
+        },
+        "duplicates_collapsed": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Duplicates Collapsed",
+          "type": "object"
+        },
+        "coverage": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Coverage"
+          },
+          "title": "Coverage",
+          "type": "object"
+        },
+        "pool_limit": {
+          "default": 50,
+          "title": "Pool Limit",
+          "type": "integer"
+        },
+        "cap_disclosure": {
+          "title": "Cap Disclosure",
+          "type": "string"
+        },
+        "qualifiers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Qualifiers",
+          "type": "array"
+        },
+        "source": {
+          "default": "YouTube (synthetic fixture data)",
+          "title": "Source",
+          "type": "string"
+        },
+        "provenance": {
+          "default": "Based only on videos you liked and channels you subscribe to; this is not your watch history. Metadata overlap only.",
+          "title": "Provenance",
+          "type": "string"
+        }
+      },
+      "required": [
+        "items",
+        "signals_used",
+        "duplicates_collapsed",
+        "coverage",
+        "cap_disclosure",
+        "qualifiers"
+      ],
+      "title": "RecommendationsResult",
+      "type": "object"
+    },
+    "RecommendedVideo": {
+      "properties": {
+        "video_id": {
+          "title": "Video Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "canonical_link": {
+          "title": "Canonical Link",
+          "type": "string"
+        },
+        "channel_title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Channel Title"
+        },
+        "duration_seconds": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration Seconds"
+        },
+        "score": {
+          "title": "Score",
+          "type": "number"
+        },
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "video_id",
+        "title",
+        "canonical_link",
+        "channel_title",
+        "duration_seconds",
+        "score",
+        "explanation"
+      ],
+      "title": "RecommendedVideo",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RecommendationsResult"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Error"
+    },
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ok",
+    "data",
+    "error",
+    "request_id"
+  ],
+  "title": "RecommendationsEnvelope",
+  "type": "object"
+}

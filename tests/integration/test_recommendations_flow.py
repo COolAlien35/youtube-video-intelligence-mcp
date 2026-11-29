@@ -52,7 +52,13 @@ async def test_connected_deterministic_excludes_likes_and_deduplicates(tmp_path)
 async def test_structured_reauthorization(tmp_path, reason):
     async with account_app(tmp_path) as ctx:
         if reason == "insufficient_scope":
-            await ctx.connect("alpha", scopes=frozenset({"openid"}))
+            await ctx.connect("alpha")
+            from sqlalchemy import text
+
+            from yt_intel.storage import session_scope
+
+            with session_scope(ctx.engine) as db:
+                db.execute(text("UPDATE google_grants SET granted_scopes = 'openid'"))
         elif reason == "invalid_grant":
             await ctx.connect("alpha")
             ctx.google.revoked = True

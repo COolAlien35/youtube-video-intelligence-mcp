@@ -1,0 +1,159 @@
+{
+  "$defs": {
+    "OperationItemOut": {
+      "properties": {
+        "position": {
+          "title": "Position",
+          "type": "integer"
+        },
+        "video_id": {
+          "title": "Video Id",
+          "type": "string"
+        },
+        "outcome": {
+          "title": "Outcome",
+          "type": "string"
+        },
+        "external_item_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "External Item Id"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error Code"
+        },
+        "attempts": {
+          "title": "Attempts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "position",
+        "video_id",
+        "outcome",
+        "external_item_id",
+        "error_code",
+        "attempts"
+      ],
+      "title": "OperationItemOut",
+      "type": "object"
+    },
+    "OperationStatusOut": {
+      "properties": {
+        "operation_id": {
+          "title": "Operation Id",
+          "type": "string"
+        },
+        "proposal_id": {
+          "title": "Proposal Id",
+          "type": "string"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        },
+        "channel_id": {
+          "title": "Channel Id",
+          "type": "string"
+        },
+        "external_playlist_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "External Playlist Id"
+        },
+        "planned_units": {
+          "title": "Planned Units",
+          "type": "integer"
+        },
+        "committed_units": {
+          "title": "Committed Units",
+          "type": "integer"
+        },
+        "resume_count": {
+          "title": "Resume Count",
+          "type": "integer"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/OperationItemOut"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "operation_id",
+        "proposal_id",
+        "state",
+        "channel_id",
+        "external_playlist_id",
+        "planned_units",
+        "committed_units",
+        "resume_count",
+        "items"
+      ],
+      "title": "OperationStatusOut",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/OperationStatusOut"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Error"
+    },
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ok",
+    "data",
+    "error",
+    "request_id"
+  ],
+  "title": "OperationStatusEnvelope",
+  "type": "object"
+}

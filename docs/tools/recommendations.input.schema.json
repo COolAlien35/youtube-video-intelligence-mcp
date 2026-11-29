@@ -1,0 +1,11 @@
+{
+  "properties": {
+    "max_results": {
+      "default": 10,
+      "title": "Max Results",
+      "type": "integer"
+    }
+  },
+  "title": "recommendationsArguments",
+  "type": "object"
+}

@@ -73,11 +73,6 @@ def test_default_live_factories_refuse_and_fixture_path_is_unaffected(tmp_path):
 
 @pytest.mark.parametrize("provider_type", ["account", "write"])
 @pytest.mark.regression
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="#141: live constructors currently bypass written-evidence gates",
-)
 async def test_live_constructors_require_written_evidence_not_just_true_flags(
     tmp_path, provider_type
 ):
