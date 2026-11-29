@@ -91,3 +91,9 @@ def test_configured_item_cap_and_empty_warning():
     assert result.warnings == ("fewer_than_requested", "all_excluded")
     with pytest.raises(ConstraintViolationError):
         filter_candidates([], PlaylistConstraints(), max_playlist_items=21)
+
+
+@pytest.mark.parametrize("score", [float("nan"), float("inf"), float("-inf"), True])
+def test_nonfinite_or_boolean_relevance_cannot_enter_ordering(score):
+    with pytest.raises(ConstraintViolationError):
+        filter_candidates([candidate(1, relevance=score)], PlaylistConstraints())
