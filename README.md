@@ -55,6 +55,15 @@ uv run python scripts/policy_status.py
 
 Install or load [`skills/video-to-playlist/SKILL.md`](skills/video-to-playlist/SKILL.md) into your MCP client. It enforces the six-step workflow (`similar_videos` → metadata synopsis → `propose_playlist` preview → explicit user confirmation → `confirm_execute_playlist` → `operation_status`) and stops without writes on any failure, denial, or untrusted metadata injection attempt.
 
+- [`docs/tools/playlist_workflow.md`](docs/tools/playlist_workflow.md) — FR-5 playlist creation, approval flow, and `video-to-playlist` skill
+- [`docs/policy/write_gating.md`](docs/policy/write_gating.md) — `POL-04/05/07/08` and `PLAYLIST_WRITES_ENABLED` write gating
+- [`docs/skill_eval.md`](docs/skill_eval.md) — manual skill evaluation protocol and scenario matrix
+
+```bash
+uv run python scripts/validate_skill.py
+uv run python scripts/check_skill_traces.py skills/video-to-playlist/evals/traces/good_happy.json
+```
+
 ## Documentation & Contributing
 
 - [`docs/index.md`](docs/index.md) — full documentation index
