@@ -41,6 +41,7 @@ def test_tool_catalogue():
         if handler.__name__
         not in {
             "confirm_execute_playlist",
+            "delete_data",
             "disconnect_google",
             "engagement_analysis",
             "operation_status",

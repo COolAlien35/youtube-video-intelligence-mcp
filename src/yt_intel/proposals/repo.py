@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
-from sqlalchemy import delete, text, update
+from sqlalchemy import delete, select, text, update
 
 from yt_intel.common.clock import Clock, SystemClock
 from yt_intel.common.errors import (
@@ -450,6 +450,41 @@ class ProposalRepo:
             )
 
         return self.create_draft(principal, new_snapshot)
+
+    def expire_due(self, now: datetime | None = None) -> int:
+        """Atomically expire all ``PROPOSED``/``APPROVED`` proposals past TTL and kill handles."""
+        cutoff = _as_utc(now if now is not None else self._clock.now())
+        expirable = (ProposalState.PROPOSED.value, ProposalState.APPROVED.value)
+        with session_scope(self._engine) as session:
+            session.execute(text("BEGIN IMMEDIATE"))
+            due_ids = list(
+                session.scalars(
+                    select(ProposalRecord.proposal_id).where(
+                        ProposalRecord.state.in_(expirable),
+                        ProposalRecord.expires_at <= cutoff,
+                    )
+                )
+            )
+            if not due_ids:
+                return 0
+            session.execute(
+                update(ApprovalRecord)
+                .where(
+                    ApprovalRecord.proposal_id.in_(due_ids),
+                    ApprovalRecord.consumed_at.is_(None),
+                    ApprovalRecord.revoked_at.is_(None),
+                )
+                .values(revoked_at=cutoff)
+            )
+            result = session.execute(
+                update(ProposalRecord)
+                .where(
+                    ProposalRecord.proposal_id.in_(due_ids),
+                    ProposalRecord.state.in_(expirable),
+                )
+                .values(state=ProposalState.EXPIRED.value)
+            )
+            return int(result.rowcount or 0)  # type: ignore[attr-defined]
 
     def purge_terminal(self, older_than: timedelta | None = None) -> int:
         """Delete terminal proposals (and cascaded items/approvals)."""

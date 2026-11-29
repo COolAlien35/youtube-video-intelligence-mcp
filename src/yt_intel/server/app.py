@@ -1,9 +1,10 @@
 import logging
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Callable, Sequence
 from contextlib import asynccontextmanager
+from typing import Any
 from urllib.parse import urlsplit
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from mcp.server import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
@@ -185,6 +186,25 @@ def create_app(
     )
     app.add_middleware(OriginMiddleware, allowed=config.allowed_origins)
     app.add_middleware(RequestIDMiddleware)
+
+    @app.middleware("http")
+    async def hardening_middleware(
+        request: Request, call_next: Callable[[Request], Any]
+    ) -> Response:
+        from starlette.responses import JSONResponse
+
+        content_length = request.headers.get("content-length")
+        if content_length is not None:
+            try:
+                if int(content_length) > 1_048_576:
+                    return JSONResponse({"error": "Payload too large"}, status_code=413)
+            except ValueError:
+                return JSONResponse({"error": "Invalid Content-Length"}, status_code=400)
+        response: Response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        if request.url.path.startswith(("/mcp", "/oauth/")):
+            response.headers.setdefault("Cache-Control", "no-store")
+        return response
 
     @app.get("/health")
     async def health() -> dict[str, str]:
