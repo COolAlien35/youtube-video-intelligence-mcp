@@ -97,6 +97,14 @@ The application access log records the URL path and request ID. Configure upstre
 
 The offline transport test links three accounts across two service principals in SQLite, denies a cross-principal disconnect and verifies that removing one grant preserves both unrelated grants. [JWT and middleware](https://github.com/COolAlien35/youtube-video-intelligence-mcp/pull/49) · [Google client](https://github.com/COolAlien35/youtube-video-intelligence-mcp/pull/51) · [Browser binding](https://github.com/COolAlien35/youtube-video-intelligence-mcp/pull/52) · [MCP disconnect and isolation test](https://github.com/COolAlien35/youtube-video-intelligence-mcp/pull/59)
 
+## Phase 4 channel discovery
+
+The registered MCP tool passes the verified principal and channel reference to SimilarChannelsService. The service parses locally, acquires a per-principal workflow slot and checks the principal's cached result. On a miss it reserves the maximum cost before the exact seed lookup. The cost table charges one common unit for the seed, 100 common units and one search call for the bounded page, and one common unit for up to 50 detail lookups in a single batch. Failed or empty workflows settle the calls they attempted. An over-budget reservation prevents all provider access.
+
+A deterministic query combines the seed title and available keywords. The workflow drops the seed, repeated IDs and unavailable records. The proposed channel weights are 40% title, 40% description and 20% keywords, with no category contribution because category is absent from the channel model. TF-IDF cosine scores are computed per field across the seed and surviving pool. Ties use ascending channel ID. Search results are bounded and do not represent the full YouTube catalogue.
+
+The fixture implementation uses the existing gated provider factory. Canonical result rows in SQLite carry a principal key, a handle lookup value and a 24-hour expiry. The cache reader checks both original fetch time and expiry. The current channel-specific cache and ranking adapters keep FR-2 runnable while A and C deliver their shared implementations. Maintainers should run the isolation, quota, ordering and MCP schema tests again after substituting those dependencies. Pool size and weights await team agreement. [Interface decision](https://github.com/COolAlien35/youtube-video-intelligence-mcp/issues/61) · [Tool contract](../tools/similar_channels.md)
+
 ## FR-1 video discovery
 
 ```mermaid

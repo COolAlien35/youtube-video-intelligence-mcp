@@ -155,13 +155,14 @@ class FixtureProvider:
             raise map_api_error(400, "invalidParameter")
         self._call("search_channels", query=query, max_results=max_results, page_token=page_token)
         topic = query.strip().casefold()
-        synthetic_ids = self.raw.get("fr2/search.synthetic", {}).get(topic, [])
-        if synthetic_ids:
-            ids = synthetic_ids
+        synthetic_searches = self.raw.get("fr2/search.synthetic", {})
+        page_keys = [f"search.channels/{topic}-{n}" for n in (1, 2)]
+        if topic in synthetic_searches:
+            ids = synthetic_searches[topic]
             tokens = {f"FAKE_channel_{i}": i for i in range(1, len(ids))}
             cursor_prefix = "FAKE_channel_"
         else:
-            pages = [self.raw.get(f"search.channels/{topic}-{n}", {}) for n in (1, 2)]
+            pages = [self.raw.get(key, {}) for key in page_keys]
             ids = [item["id"]["channelId"] for page in pages for item in page.get("items", [])]
             tokens = {f"FAKE_channel_{topic}_{n}": n for n in range(1, len(ids))}
             cursor_prefix = f"FAKE_channel_{topic}_"
