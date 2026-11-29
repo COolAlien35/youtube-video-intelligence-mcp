@@ -177,6 +177,7 @@ class OperationRecord(Base):
     """External playlist write operation tracked separately from local approval."""
 
     __tablename__ = "operations"
+    __table_args__ = (UniqueConstraint("proposal_id", name="uq_operations_proposal"),)
 
     operation_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     principal_key: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
@@ -187,9 +188,18 @@ class OperationRecord(Base):
         index=True,
     )
     target_playlist_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
-    state: Mapped[str] = mapped_column(String(32), nullable=False, default="creating")
+    state: Mapped[str] = mapped_column(String(32), nullable=False, default="CREATING")
+    snapshot_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
+    snapshot_digest: Mapped[str] = mapped_column(String(128), nullable=False, default="")
+    channel_id: Mapped[str] = mapped_column(String(255), nullable=False, default="")
+    google_sub: Mapped[str] = mapped_column(String(255), nullable=False, default="")
+    planned_units: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    committed_units: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    resume_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False, default=_utc_now)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False, default=_utc_now)
+    completed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
 
 
 class OperationItemRecord(Base):
@@ -209,7 +219,9 @@ class OperationItemRecord(Base):
     position: Mapped[int] = mapped_column(Integer, nullable=False)
     video_id: Mapped[str] = mapped_column(String(32), nullable=False)
     external_item_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
-    outcome: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
+    outcome: Mapped[str] = mapped_column(String(32), nullable=False, default="PENDING")
+    error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
 
 class DeletionRequestRecord(Base):

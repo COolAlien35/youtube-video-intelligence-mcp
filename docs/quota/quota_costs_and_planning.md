@@ -151,7 +151,27 @@ cost with `cost_of("search.list", count=N)` before reserving.
 
 ---
 
-## 6. References
+## 6. Playlist write accounting
+
+A playlist create plus *N* item inserts is planned as:
+
+```text
+planned_units = 50 + 50N
+```
+
+`50` is `playlists.insert`. Each `playlistItems.insert` is another `50`, including a call that fails or times out. YouTube charges the attempt, so `PlaylistExecutor` settles `50 * attempted_calls` through `Reservation.commit(...)` and returns unused reserved units. A lost response is journaled as uncertain and is not replayed until reconciliation shows the write did not land.
+
+Resume reserves only the work still outstanding:
+
+```text
+resume_units = (50 if the playlist id is still unknown else 0) + 50 * pending_items
+```
+
+The shared daily cap still applies. On the default 2,000 common-unit day, the per-workflow ceiling is 20% (400 units), which is a playlist plus at most 7 items (`50 + 50*7 = 400`). A 10-item playlist is 550 units and is rejected before any provider call. One 7-item playlist therefore consumes the entire per-workflow allowance and 20% of the shared day; the other 1,600 units remain available for other workflows.
+
+Search calls are not part of this write. `search.list` continues to spend 100 common units and 1 search call per page, accounted in the search bucket.
+
+## 7. References
 
 | Resource | Location |
 |---|---|
