@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parent
 
 def pytest_configure(config: pytest.Config) -> None:
     config.addinivalue_line("markers", "benchmark: in-memory performance acceptance")
+    config.addinivalue_line("markers", "demo: canonical synthetic Appendix demo acceptance")
+    config.addinivalue_line("markers", "regression: evidence for a tracked defect")
+    config.addinivalue_line("markers", "slow: repeated or larger offline validation")
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
