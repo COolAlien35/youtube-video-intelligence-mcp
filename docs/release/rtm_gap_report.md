@@ -3,7 +3,7 @@
 Structural validation and acceptance are separate gates. A valid TQ reference
 does not prove that its behavior has been implemented or verified.
 
-Rows: 270. Status counts: {'Implemented': 3, 'Under Review': 267}.
+Rows: 270. Status counts: {'Implemented': 5, 'Under Review': 265}.
 Strict structural errors: 0.
 
 ## Current project dependencies
@@ -266,7 +266,7 @@ invented assignment. D proposes Verified changes after C reviews evidence.
 | TQ-2 | TBD | Under Review | Implementation/evidence and independent acceptance pending; owner allocation required |
 | TQ-3 | TBD | Under Review | Implementation/evidence and independent acceptance pending; owner allocation required |
 | TQ-4 | TBD | Under Review | Implementation/evidence and independent acceptance pending; owner allocation required |
-| TQ-5 | Harsh (C) | Under Review | Implementation/evidence and independent acceptance pending |
+| TQ-5 | Harsh (C) | Implemented | Independent acceptance/signoff pending |
 | TQ-6 | TBD | Under Review | Implementation/evidence and independent acceptance pending; owner allocation required |
 | TQ-7 | TBD | Under Review | Implementation/evidence and independent acceptance pending; owner allocation required |
 | TQ-8 | TBD | Under Review | Implementation/evidence and independent acceptance pending; owner allocation required |
@@ -294,7 +294,7 @@ invented assignment. D proposes Verified changes after C reviews evidence.
 | TQ-30 | Harsh (C) | Implemented | Independent acceptance/signoff pending |
 | TQ-31 | Harsh (C) | Under Review | Implementation/evidence and independent acceptance pending |
 | TQ-32 | TBD | Under Review | Implementation/evidence and independent acceptance pending; owner allocation required |
-| TQ-33 | TBD | Under Review | Implementation/evidence and independent acceptance pending; owner allocation required |
+| TQ-33 | Harsh (C) | Implemented | Independent acceptance/signoff pending |
 | TQ-34 | TBD | Under Review | Implementation/evidence and independent acceptance pending; owner allocation required |
 | TQ-35 | TBD | Under Review | Implementation/evidence and independent acceptance pending; owner allocation required |
 | TQ-36 | TBD | Under Review | Implementation/evidence and independent acceptance pending; owner allocation required |
