@@ -131,6 +131,7 @@ async def account_app(tmp_path, *, sets=None, shared_loader_factory=None, **over
                 )
 
             yield SimpleNamespace(
+                app=app,
                 call=call,
                 connect=connect,
                 browser=browser,
