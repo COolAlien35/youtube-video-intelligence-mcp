@@ -127,7 +127,8 @@ def report(results: list[dict[str, object]]) -> str:
         "Thresholds were calibrated from this initial frozen-corpus baseline, then",
         "locked for future regressions. The original proposed 0.8 per-seed NDCG",
         "floor failed (minimum observed 0.781584); no ranker or label was changed.",
-        "Run `python -m eval.ranking_eval` and `pytest tests/unit/ranking/test_ranking_evaluation.py`.",
+        "Run `python -m eval.ranking_eval` and",
+        "`pytest tests/unit/ranking/test_ranking_evaluation.py`.",
         "Performance is independently measured by tests/performance/test_ranking_benchmark.py",
         "(100 candidates, 40 runs, nearest-rank P95 below five seconds).",
     ]
