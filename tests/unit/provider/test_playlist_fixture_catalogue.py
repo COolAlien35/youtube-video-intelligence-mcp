@@ -1,6 +1,9 @@
 from pathlib import Path
 
+import pytest
 from tests.support.playlist_fixture_builder import build, catalogue
+
+pytestmark = pytest.mark.regression
 
 
 def test_committed_playlist_cases_are_reproducible_and_synthetic(tmp_path):
