@@ -19,10 +19,10 @@ from yt_intel.quota import PrincipalLimiter, QuotaPlan, QuotaPlanner, batched_lo
 from yt_intel.storage import session_scope
 from yt_intel.storage.scoped import ScopedSession
 
+from .candidates import POOL, gather_video_candidates
 from .channel_ranking import Document, RankedItem, VideoRankingEngine
 from .video_seed import resolve_seed
 
-POOL = 50
 CACHE_KIND = "similar_videos_v1"
 
 
@@ -114,28 +114,21 @@ class SimilarVideosService:
             try:
                 seed = await resolve_seed(self.provider, seed_id)
                 query = search_query(seed)
-                pool: tuple[str, ...] = ()
-                if query:
-                    common += search.common_units
-                    searches += search.search_calls
-                    page = await self.provider.search_videos(
-                        query, max_results=POOL, page_token=None
-                    )
-                    pool = page.video_ids[:POOL]
-                ids = list(
-                    dict.fromkeys(
-                        i for i in pool if i != seed_id and re.fullmatch(r"[\w-]{11}", i, re.ASCII)
-                    )
+
+                def _record_spend(c: int, s: int) -> None:
+                    nonlocal common, searches
+                    common += c
+                    searches += s
+
+                gathered = await gather_video_candidates(
+                    self.provider,
+                    query,
+                    exclude_ids=(seed_id,),
+                    pool_limit=POOL,
+                    on_spend=_record_spend,
                 )
-                videos: dict[str, VideoMetadata] = {}
-                if ids:
-                    common += batched_lookup_units(len(ids))
-                    batch = await self.provider.get_videos(ids)
-                    videos = {
-                        v.id: v
-                        for v in batch.videos
-                        if v.id in ids and v.id not in batch.unavailable_ids
-                    }
+                pool = gathered.pool
+                videos = gathered.videos
             finally:
                 reservation.commit(QuotaPlan(common, searches))
             document = _doc(seed)
