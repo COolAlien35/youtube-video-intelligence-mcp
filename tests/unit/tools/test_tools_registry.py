@@ -42,6 +42,7 @@ def test_tool_catalogue():
         not in {
             "disconnect_google",
             "engagement_analysis",
+            "recommendations",
             "similar_channels",
             "similar_videos",
         }

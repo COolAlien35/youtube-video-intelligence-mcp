@@ -18,6 +18,7 @@ from yt_intel.services.account_signal_adapter import AccountSignalAdapter
 from yt_intel.services.channel_ranking import RankingEngine, VideoRankingEngine
 from yt_intel.services.engagement import EngagementService
 from yt_intel.services.engagement_fixture import FixtureSignalsLoader
+from yt_intel.services.recommendations import RecommendationService
 from yt_intel.services.similar_channels import ChannelResultCache, SimilarChannelsService
 from yt_intel.services.similar_videos import SimilarVideosService
 from yt_intel.storage import get_engine, init_db
@@ -99,6 +100,15 @@ def create_app(
                     limiter,
                     ChannelResultCache(engine),
                     RankingEngine(),
+                )
+                app.state.recommendations = RecommendationService(
+                    engine,
+                    link,
+                    provider,
+                    planner,
+                    limiter,
+                    config,
+                    VideoRankingEngine(),
                 )
                 yield
             finally:
