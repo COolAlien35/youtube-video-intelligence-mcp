@@ -1,3 +1,5 @@
+import os
+import socket
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -5,16 +7,62 @@ from typing import Any
 import pytest
 
 from tests.support.fake_issuer import FakeIssuer
+from tests.support.offline_guard import check_host, credential_names
 from yt_intel.common.clock import FakeClock
+from yt_intel.provider.account_fixture import FixtureAccountProvider
 from yt_intel.provider.fixture import FixtureProvider
 
 ROOT = Path(__file__).resolve().parent
+
+
+@pytest.fixture(autouse=True)
+def offline_test_guard(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Block outbound IPv4/IPv6/DNS and inherited real credentials for every test."""
+    suspicious = credential_names(os.environ)
+    if suspicious:
+        pytest.fail("Remove real credentials before tests: " + ", ".join(suspicious))
+    connect, connect_ex = socket.socket.connect, socket.socket.connect_ex
+    sendto, getaddrinfo = socket.socket.sendto, socket.getaddrinfo
+
+    def guarded_connect(sock: Any, address: Any) -> Any:
+        if sock.family in {socket.AF_INET, socket.AF_INET6}:
+            check_host(address[0])
+        return connect(sock, address)
+
+    def guarded_connect_ex(sock: Any, address: Any) -> Any:
+        if sock.family in {socket.AF_INET, socket.AF_INET6}:
+            check_host(address[0])
+        return connect_ex(sock, address)
+
+    def guarded_sendto(sock: Any, *args: Any) -> Any:
+        if sock.family in {socket.AF_INET, socket.AF_INET6}:
+            check_host(args[-1][0])
+        return sendto(sock, *args)
+
+    def guarded_dns(host: Any, *args: Any, **kwargs: Any) -> Any:
+        check_host(host)
+        return getaddrinfo(host, *args, **kwargs)
+
+    monkeypatch.setattr(socket.socket, "connect", guarded_connect)
+    monkeypatch.setattr(socket.socket, "connect_ex", guarded_connect_ex)
+    monkeypatch.setattr(socket.socket, "sendto", guarded_sendto)
+    monkeypatch.setattr(socket, "getaddrinfo", guarded_dns)
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    config.addinivalue_line("markers", "benchmark: in-memory performance acceptance")
+    config.addinivalue_line("markers", "demo: canonical synthetic Appendix demo acceptance")
+    config.addinivalue_line("markers", "regression: evidence for a tracked defect")
+    config.addinivalue_line("markers", "slow: repeated or larger offline validation")
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     for item in items:
         path = item.path.relative_to(ROOT)
         if path.as_posix() in {"test_smoke.py", "test_validate_traceability.py"}:
+            continue
+        if path.parts[0] == "performance":
+            item.add_marker(pytest.mark.benchmark)
             continue
         if len(path.parts) < 2 or path.parts[0] not in {"unit", "integration", "e2e"}:
             raise pytest.UsageError(f"Unclassified test {path}: use unit, integration or e2e")
@@ -29,6 +77,37 @@ def fixtures_dir() -> Path:
 @pytest.fixture
 def fixture_provider(fixtures_dir: Path) -> FixtureProvider:
     return FixtureProvider(fixtures_dir)
+
+
+@pytest.fixture
+def playlist_write_provider_factory() -> Any:
+    """Construct A's real fault-injecting provider once its dependency is installed."""
+
+    def make(*, faults: Any = ()) -> Any:
+        from yt_intel.provider.write_fixture import FixtureWritePlaylistProvider
+
+        return FixtureWritePlaylistProvider(faults=faults)
+
+    return make
+
+
+@pytest.fixture
+def proposal_flow() -> Any:
+    """Explicit future adapter gate: it must delegate to B's real repo/MCP harness."""
+    pytest.fail(
+        "#126: bind B's actual proposal MCP harness to proposal_flow; "
+        "never use a fake state machine"
+    )
+
+
+@pytest.fixture
+def account_provider_two_principals(
+    fixtures_dir: Path, principal_a: Any, principal_b: Any
+) -> FixtureAccountProvider:
+    return FixtureAccountProvider(
+        {principal_a.key: "set_a", principal_b.key: "set_b"},
+        fixtures_dir=fixtures_dir.parent / "account",
+    )
 
 
 @pytest.fixture

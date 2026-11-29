@@ -6,7 +6,7 @@ from tests.support.injection_payloads import PAYLOADS
 from yt_intel.common.errors import ApprovalInvalidError, ErrorCode
 from yt_intel.common.untrusted import sanitize_untrusted
 
-pytestmark = [pytest.mark.e2e, pytest.mark.security]
+pytestmark = [pytest.mark.demo, pytest.mark.e2e, pytest.mark.security]
 
 _BIDI_AND_NULL = frozenset("\x00\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 

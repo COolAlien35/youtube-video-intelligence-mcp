@@ -33,11 +33,18 @@ def inspect_value(value: Any, key: str, resource: str) -> None:
             assert value.startswith("FAKE_")
         pattern = ID_PATTERNS.get(key)
         if key == "id":
-            if resource.startswith("videos.list") or resource == "likes":
+            if resource.startswith(
+                ("videos.list", "liked_videos", "video_details")
+            ) or resource in {
+                "likes",
+                "account_unusable_signals",
+            }:
                 pattern = ID_PATTERNS["videoId"]
-            elif resource in {"channel", "channels.list"}:
+            elif resource in {"channel", "channels.list", "channels.synthetic"}:
                 pattern = ID_PATTERNS["channelId"]
-            elif resource == "playlists":
+            elif resource.startswith("subscriptions"):
+                pattern = r"SYNSUB_[\w-]+"
+            elif resource.startswith("playlists"):
                 pattern = ID_PATTERNS["playlistId"]
             else:
                 pattern = r"SYNITEM_[\w-]+"

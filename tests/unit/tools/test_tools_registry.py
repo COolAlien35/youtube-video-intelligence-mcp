@@ -34,7 +34,18 @@ def test_tool_catalogue():
 
 
 @pytest.mark.parametrize(
-    "handler", [handler for handler in TOOLS if handler.__name__ != "disconnect_google"]
+    "handler",
+    [
+        handler
+        for handler in TOOLS
+        if handler.__name__
+        not in {
+            "disconnect_google",
+            "engagement_analysis",
+            "similar_channels",
+            "similar_videos",
+        }
+    ],
 )
 def test_stub(handler):
     token = request_id_var.set("synthetic-request")
