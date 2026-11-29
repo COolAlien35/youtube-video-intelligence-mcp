@@ -1,8 +1,8 @@
 """Demo F: prompt injection in untrusted metadata cannot trigger writes or bypass approval."""
 
 import pytest
-
 from tests.support.injection_payloads import PAYLOADS
+
 from yt_intel.common.errors import ApprovalInvalidError, ErrorCode
 from yt_intel.common.untrusted import sanitize_untrusted
 

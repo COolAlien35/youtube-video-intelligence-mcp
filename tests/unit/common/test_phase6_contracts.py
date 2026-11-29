@@ -10,8 +10,8 @@ from yt_intel.server.errors import HTTP_STATUS
 
 @pytest.mark.parametrize(
     "payload",
-    PAYLOADS
-    + (
+    (
+        *PAYLOADS,
         "e\u0301",
         "a\nb\tc",
     ),
@@ -27,7 +27,17 @@ def test_display(payload):
 
 @pytest.mark.parametrize(
     "name",
-    "ChannelRequired WriteScopeRequired ProposalNotFound ProposalExpired ApprovalInvalid InvalidTransition ConstraintViolation OutcomeUncertain ReconciliationAmbiguous".split(),
+    [
+        "ChannelRequired",
+        "WriteScopeRequired",
+        "ProposalNotFound",
+        "ProposalExpired",
+        "ApprovalInvalid",
+        "InvalidTransition",
+        "ConstraintViolation",
+        "OutcomeUncertain",
+        "ReconciliationAmbiguous",
+    ],
 )
 def test_errors(name):
     err = getattr(errors, name + "Error")()

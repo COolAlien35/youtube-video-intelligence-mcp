@@ -1,7 +1,6 @@
 import shutil
 
 import pytest
-
 from scripts.validate_skill import ROOT, SKILL, validate
 
 
