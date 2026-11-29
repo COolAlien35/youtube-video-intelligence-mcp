@@ -40,6 +40,18 @@ def fixture_provider(fixtures_dir: Path) -> FixtureProvider:
 
 
 @pytest.fixture
+def playlist_write_provider_factory() -> Any:
+    """Construct A's real fault-injecting provider once its dependency is installed."""
+
+    def make(*, faults: Any = ()) -> Any:
+        from yt_intel.provider.write_fixture import FixtureWritePlaylistProvider
+
+        return FixtureWritePlaylistProvider(faults=faults)
+
+    return make
+
+
+@pytest.fixture
 def account_provider_two_principals(
     fixtures_dir: Path, principal_a: Any, principal_b: Any
 ) -> FixtureAccountProvider:
