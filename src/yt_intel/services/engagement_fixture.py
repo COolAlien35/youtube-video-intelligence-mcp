@@ -34,6 +34,36 @@ def reconnect(reason: str) -> AppError:
     )
 
 
+async def require_connected_account(
+    engine: Engine, link: GoogleLink | None, principal: Principal
+) -> str:
+    """Validate an active encrypted Google grant and refreshable read scope."""
+    with session_scope(engine) as session:
+        grant = GrantRepo(ScopedSession(session, principal)).get(principal)
+        if not grant or grant.status != "active":
+            raise reconnect("not_connected")
+        if READ not in grant.granted_scopes.split():
+            raise reconnect("insufficient_scope")
+        if not link or not isinstance(link.google, FakeGoogleOAuth):
+            raise AppError(ErrorCode.POLICY_GATE_CLOSED, "Live account access is disabled")
+        if not grant.nonce or not grant.ciphertext or grant.key_version is None:
+            raise reconnect("invalid_grant")
+        refresh = decrypt_token(
+            EncryptedBlob(grant.key_version, grant.nonce, grant.ciphertext),
+            principal=principal,
+            keyring=link.ring,
+        )
+        account = grant.account_ref
+    try:
+        tokens = await link.google.refresh(refresh)
+        subject = await link.google.subject(tokens.access_token)
+    except AppError:
+        raise reconnect("invalid_grant") from None
+    if READ not in tokens.scopes or subject != account:
+        raise reconnect("insufficient_scope")
+    return account
+
+
 class FixtureSignalsLoader:
     def __init__(
         self,
@@ -50,30 +80,7 @@ class FixtureSignalsLoader:
         self.planner = planner
 
     async def _account(self, principal: Principal) -> str:
-        with session_scope(self.engine) as session:
-            grant = GrantRepo(ScopedSession(session, principal)).get(principal)
-            if not grant or grant.status != "active":
-                raise reconnect("not_connected")
-            if READ not in grant.granted_scopes.split():
-                raise reconnect("insufficient_scope")
-            if not self.link or not isinstance(self.link.google, FakeGoogleOAuth):
-                raise AppError(ErrorCode.POLICY_GATE_CLOSED, "Live account access is disabled")
-            if not grant.nonce or not grant.ciphertext or grant.key_version is None:
-                raise reconnect("invalid_grant")
-            refresh = decrypt_token(
-                EncryptedBlob(grant.key_version, grant.nonce, grant.ciphertext),
-                principal=principal,
-                keyring=self.link.ring,
-            )
-            account = grant.account_ref
-        try:
-            tokens = await self.link.google.refresh(refresh)
-            subject = await self.link.google.subject(tokens.access_token)
-        except AppError:
-            raise reconnect("invalid_grant") from None
-        if READ not in tokens.scopes or subject != account:
-            raise reconnect("insufficient_scope")
-        return account
+        return await require_connected_account(self.engine, self.link, principal)
 
     async def load(
         self,

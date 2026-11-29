@@ -8,11 +8,6 @@ from yt_intel.provider.write import Fault
 
 
 @pytest.mark.regression
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="#134: partial state currently resumes writes before reconciliation",
-)
 async def test_partial_write_requires_reconciliation_before_resume(tmp_path):
     with write_world(
         tmp_path, faults=(Fault(op="insert_playlist_item", at=2, kind="permanent_error"),)

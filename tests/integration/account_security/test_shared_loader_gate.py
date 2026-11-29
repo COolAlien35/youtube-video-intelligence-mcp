@@ -36,11 +36,6 @@ def loader_factory(engine, settings):
     return PrincipalSessionLoader()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="#117: shared-loader coverage/authorization integration is missing",
-)
 async def test_shared_loader_rejects_unconnected_principal(tmp_path):
     async with account_app(tmp_path, shared_loader_factory=loader_factory) as ctx:
         result = await ctx.call("alpha", args=ARGS, require_envelope=False)

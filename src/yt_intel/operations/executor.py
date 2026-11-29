@@ -47,7 +47,6 @@ _WRITE_UNITS = 50
 _RESUMABLE_STATES = frozenset(
     {
         OperationState.CREATING,
-        OperationState.PARTIALLY_COMPLETED,
         OperationState.RECONCILIATION,
     }
 )

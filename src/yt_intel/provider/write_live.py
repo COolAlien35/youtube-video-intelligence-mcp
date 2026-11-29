@@ -49,12 +49,11 @@ class LivePlaylistWriteProvider:
     """
 
     def __init__(self, token_source: TokenSource, settings: Settings) -> None:
-        if not (
-            settings.pol_04_open
-            and settings.pol_05_open
-            and settings.pol_08_open
-            and settings.live_youtube_enabled
-            and settings.playlist_writes_enabled
+        from yt_intel.policy.gates import PolicyGates
+
+        if (
+            settings.live_youtube_enabled is not True
+            or not PolicyGates.from_settings(settings).playlist_write_allowed()
         ):
             raise PolicyGateClosedError()
 

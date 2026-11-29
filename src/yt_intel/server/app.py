@@ -81,7 +81,7 @@ def create_app(
                 planner = QuotaPlanner(QuotaService(engine, config))
                 limiter = PrincipalLimiter(engine, config)
                 app.state.engagement = EngagementService(
-                    AccountSignalAdapter(account_loader)
+                    AccountSignalAdapter(account_loader, engine=engine, link=link)
                     if account_loader is not None
                     else FixtureSignalsLoader(engine, link, provider, planner, config),
                     provider,
