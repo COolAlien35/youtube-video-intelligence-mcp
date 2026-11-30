@@ -104,6 +104,14 @@ flowchart LR
 | `disconnect_google` (`disconnect`) | Revoke Google grant, delete local grant, purge account cache | MCP Bearer | Revokes/unlinks local grant |
 | `delete_data` | Principal-scoped local data deletion (`confirm=true` required) | MCP Bearer | Deletes all local principal data |
 
+### MCP Resources
+
+| Resource URI | MIME Type | Purpose |
+|---|---|---|
+| `yt-intel://policy/status` | `application/json` | Live YouTube read/write policy-gate status (`live_youtube_enabled`, `playlist_writes_enabled`, `mode`) |
+| `yt-intel://quota/limits` | `application/json` | Configured daily quota caps, account signal bounds, and approval TTL |
+| `yt-intel://skills/video-to-playlist` | `text/markdown` | Packaged `video-to-playlist` Agent Skill workflow specification |
+
 ---
 
 ## HTTP Endpoints
@@ -244,6 +252,7 @@ All settings are loaded from environment variables prefixed with `YT_INTEL_` (se
 | `src/yt_intel/storage/` | SQLite/WAL engine, ORM models, `ScopedSession`, `GrantRepo` |
 | `src/yt_intel/security/` | Versioned AES-GCM `KeyRing` crypto & secret redaction |
 | `skills/video-to-playlist/` | Packaged Claude/MCP skill (`SKILL.md`), evaluation traces, and trace validator |
+| `.github/workflows/` | Offline PR/push `ci.yml` + separate scheduled `live-api-smoke.yml` (TQ-5 fixed quota budget) |
 | `tests/` | Unit, integration, security, performance, and Demo A–G E2E suites |
 
 ---
