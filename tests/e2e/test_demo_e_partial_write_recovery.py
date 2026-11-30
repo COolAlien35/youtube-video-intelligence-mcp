@@ -1,7 +1,7 @@
 """Demo E backend fault matrix; MCP operation-status acceptance stays blocked."""
 
 import pytest
-from tests.support.playlist_acceptance import PROPOSALS_PENDING, write_world
+from tests.support.playlist_acceptance import write_world
 
 from yt_intel.common import AppError
 from yt_intel.operations.models import OperationState, ReconciliationAmbiguousError
@@ -84,6 +84,63 @@ async def test_ambiguous_creation_stops_without_another_write(tmp_path):
         )
 
 
-@PROPOSALS_PENDING
-async def test_real_mcp_operation_status_discloses_recovered_and_partial_counts():
-    pytest.fail("#126: bind B's actual proposal/confirm/operation_status MCP harness")
+async def test_real_mcp_operation_status_discloses_recovered_and_partial_counts(proposal_flow):
+    flow = proposal_flow
+    await flow.ensure_connected("alpha")
+    from tests.support.playlist_acceptance import CallRecorder
+
+    from yt_intel.provider.write_fixture import FixtureWritePlaylistProvider
+
+    partial_provider = CallRecorder(
+        FixtureWritePlaylistProvider(
+            faults=(Fault(op="insert_playlist_item", at=2, kind="permanent_error"),)
+        )
+    )
+    flow.write_provider = partial_provider
+    flow.proposal_service._write = partial_provider
+    flow.confirm_service._write = partial_provider
+    flow.executor._provider = partial_provider
+    flow.reconciler._provider = partial_provider
+
+    proposal = await flow.mcp_call_as(
+        flow.principal,
+        "propose_playlist",
+        {
+            "topic": "optics",
+            "max_total_seconds": 7200,
+            "max_items": 3,
+            "title": "Partial write demo",
+        },
+    )
+    assert proposal["ok"], proposal
+    proposal_id = proposal["data"]["proposal_id"]
+    round1 = await flow.mcp_call_as(
+        flow.principal,
+        "confirm_execute_playlist",
+        {"proposal_id": proposal_id},
+    )
+    assert round1["ok"], round1
+    round2 = await flow.mcp_call_as(
+        flow.principal,
+        "confirm_execute_playlist",
+        {
+            "proposal_id": proposal_id,
+            "decision": "approve",
+            "approval_handle": round1["data"]["approval_handle"],
+        },
+    )
+    assert not round2["ok"]
+    op = flow.op_repo.find_by_proposal(flow.principal, proposal_id)
+    assert op is not None
+    status = await flow.mcp_call_as(
+        flow.principal,
+        "operation_status",
+        {"operation_id": op.operation_id},
+    )
+    assert status["ok"], status
+    data = status["data"]
+    items = data["items"]
+    assert len(items) == 3
+    assert any(item["outcome"] == "INSERTED" for item in items)
+    assert any(item["outcome"] == "FAILED" for item in items)
+    assert data["state"] in {"PARTIALLY_COMPLETED", "FAILED"}

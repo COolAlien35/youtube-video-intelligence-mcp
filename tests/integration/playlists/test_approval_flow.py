@@ -1,9 +1,8 @@
 import pytest
-from tests.support.playlist_acceptance import PROPOSALS_PENDING
 
 from yt_intel.common import AppError
 
-pytestmark = [pytest.mark.security, PROPOSALS_PENDING]
+pytestmark = [pytest.mark.security]
 
 
 @pytest.mark.parametrize("seconds,expired", [(299, False), (300, True), (301, True)])
