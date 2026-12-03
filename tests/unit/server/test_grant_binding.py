@@ -6,6 +6,7 @@ import base64
 import json
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
+from urllib.parse import urlsplit
 
 import pytest
 from pydantic import SecretStr
@@ -129,4 +130,4 @@ async def test_configured_link_handles_none_and_configured_google_client(tmp_pat
     async with configured_link(configured_settings, None) as link_obj:
         assert link_obj is not None
         resp = link_obj.start(Principal("https://issuer.example", "alice"))
-        assert "accounts.google.com" in resp.headers["location"]
+        assert urlsplit(resp.headers["location"]).netloc == "accounts.google.com"
