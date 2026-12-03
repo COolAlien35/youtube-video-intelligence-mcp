@@ -18,7 +18,14 @@ All runtime settings are defined in `yt_intel.config.Settings` using `pydantic-s
 | `YT_INTEL_QUOTA_SEARCH_DAILY_CAP` | `int` | `20` | Daily `search.list` call cap (SRS §6.1) | `quota` |
 | `YT_INTEL_MAX_CONCURRENT_WORKFLOWS_PER_PRINCIPAL` | `int` | `2` | Max active workflows per principal (ADR-09) | `storage` / workflow |
 | `YT_INTEL_MAX_WORKFLOW_STARTS_PER_MINUTE` | `int` | `5` | Max workflow starts per minute per principal (ADR-09) | `storage` / workflow |
-| `YT_INTEL_LIVE_YOUTUBE_ENABLED` | `bool` | `False` | Fail-closed live API gate (must be `False` in Phase 2) | `provider`, `config` |
+| `YT_INTEL_LIVE_YOUTUBE_ENABLED` | `bool` | `False` | Fail-closed live API gate (remains `False` until `POL-01`–`08` clear) | `provider`, `config` |
+| `YT_INTEL_PLAYLIST_WRITES_ENABLED` | `bool` | `False` | Fail-closed live playlist write gate (`POL-04`/`05`/`07`/`08`) | `policy`, `operations` |
+| `YT_INTEL_REQUIRE_HTTPS` | `bool` | `False` | Require HTTPS scheme and redirect URIs (`True` required in `prod`) | `server`, `config` |
+| `YT_INTEL_TRUST_PROXY_HEADERS` | `bool` | `False` | Trust reverse-proxy `X-Forwarded-Proto` header on Render | `server` |
+| `YT_INTEL_MAX_PLAYLIST_ITEMS` | `int` | `10` | Default item cap per playlist (`1`–`20`, bounds write cost) | `playlists`, `config` |
+| `YT_INTEL_APPROVAL_TTL_SECONDS` | `int` | `300` | Single-use MRTR approval handle & proposal expiry window | `proposals`, `ops` |
+| `YT_INTEL_RETENTION_INTERVAL_SECONDS` | `int` | `300` | Background retention cleanup interval (`>= 10` seconds) | `retention`, `server` |
+| `YT_INTEL_RECOVERY_ON_START` | `bool` | `True` | Run `RecoveryScan` during FastAPI lifespan startup | `ops`, `server` |
 
 ## Startup Validation
 
