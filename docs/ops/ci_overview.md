@@ -89,4 +89,8 @@ The `rtm-check` job behaves in three ways:
 
 ## No Secrets Required
 
-The CI workflow references **no repo secrets**. The gitleaks action reads the built-in `GITHUB_TOKEN`, which is not a repo secret. No YouTube API calls are made.
+The primary CI workflow (`.github/workflows/ci.yml`) references **no repo secrets**. The gitleaks action reads the built-in `GITHUB_TOKEN`, which is not a repo secret. No YouTube API calls are made.
+
+## Scheduled Live Smoke Workflow (`.github/workflows/live-api-smoke.yml`)
+
+A separate scheduled/manual workflow (`live-api-smoke.yml`) exists for TQ-5 fixed-budget live smoke verification. It runs offline-safe unless repository policy gates (`YT_INTEL_LIVE_YOUTUBE_ENABLED=true`) and live credentials are explicitly supplied.
