@@ -1,24 +1,32 @@
+import asyncio
+import contextlib
 import logging
 from collections.abc import AsyncIterator, Callable, Sequence
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
 from mcp.server import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
+from sqlalchemy import and_, func, inspect, select, text
 
 from yt_intel import __version__
 from yt_intel.account.loader import AccountSignalsLoader
 from yt_intel.common import AppError, Principal
+from yt_intel.common.clock import Clock
 from yt_intel.common.errors import ReauthorizationRequiredError
 from yt_intel.common.logging import configure_logging
 from yt_intel.config import Settings, get_settings, validate_settings
 from yt_intel.operations import OperationRepo, PlaylistExecutor, Reconciler
+from yt_intel.ops import RecoveryScan
 from yt_intel.proposals import ProposalRepo
 from yt_intel.provider.factory import build_provider
 from yt_intel.provider.write_fixture import FixtureWritePlaylistProvider
 from yt_intel.quota import PrincipalLimiter, QuotaPlanner, QuotaService
+from yt_intel.retention import RetentionRunner
 from yt_intel.services.account_signal_adapter import AccountSignalAdapter
 from yt_intel.services.channel_ranking import RankingEngine, VideoRankingEngine
 from yt_intel.services.engagement import EngagementService
@@ -32,6 +40,7 @@ from yt_intel.services.similar_channels import ChannelResultCache, SimilarChanne
 from yt_intel.services.similar_videos import SimilarVideosService
 from yt_intel.storage import get_engine, init_db, session_scope
 from yt_intel.storage.grants import GrantRepo
+from yt_intel.storage.models import DeletionRequestRecord
 from yt_intel.storage.scoped import ScopedSession
 from yt_intel.tools.registry import register_tools
 
@@ -49,6 +58,7 @@ def create_app(
     verifier: JwtVerifier | None = None,
     google_link: GoogleLink | None = None,
     account_loader: AccountSignalsLoader | None = None,
+    clock: Clock | None = None,
 ) -> FastAPI:
     config = get_settings() if settings is None else settings
     validate_settings(config)
@@ -87,8 +97,27 @@ def create_app(
         ):
             app.state.google_link = link
             engine = get_engine(config)
+            retention_task: asyncio.Task[None] | None = None
             try:
                 init_db(engine)
+                app.state.engine = engine
+                app.state.settings = config
+                if config.recovery_on_start:
+                    RecoveryScan(
+                        engine,
+                        clock=clock,
+                        approval_ttl_seconds=config.approval_ttl_seconds,
+                    ).run()
+                retention_runner = RetentionRunner(engine, config, clock=clock)
+                app.state.retention_runner = retention_runner
+                retention_runner.run_once()
+
+                async def _retention_loop() -> None:
+                    while True:
+                        await asyncio.sleep(config.retention_interval_seconds)
+                        retention_runner.run_once()
+
+                retention_task = asyncio.create_task(_retention_loop())
                 provider = build_provider(config)
                 planner = QuotaPlanner(QuotaService(engine, config))
                 limiter = PrincipalLimiter(engine, config)
@@ -177,6 +206,10 @@ def create_app(
                 )
                 yield
             finally:
+                if retention_task is not None:
+                    retention_task.cancel()
+                    with contextlib.suppress(asyncio.CancelledError):
+                        await retention_task
                 engine.dispose()
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -209,6 +242,63 @@ def create_app(
     @app.get("/health")
     async def health() -> dict[str, str]:
         return {"status": "ok", "version": __version__}
+
+    @app.get("/healthz")
+    async def healthz() -> dict[str, str]:
+        return {
+            "status": "ok",
+            "live_youtube": "enabled" if config.live_youtube_enabled else "disabled",
+        }
+
+    @app.get("/readyz")
+    async def readyz() -> JSONResponse:
+        log = logging.getLogger(__name__)
+        live_status = "enabled" if config.live_youtube_enabled else "disabled"
+        reasons: list[str] = []
+        try:
+            validate_settings(config)
+            engine = getattr(app.state, "engine", None)
+            runner = getattr(app.state, "retention_runner", None)
+            if engine is None or runner is None:
+                reasons.append("app_not_initialized")
+            else:
+                with session_scope(engine) as session:
+                    session.execute(text("SELECT 1"))
+                    mode = str(session.execute(text("PRAGMA journal_mode")).scalar() or "").lower()
+                    if mode != "wal":
+                        reasons.append(f"journal_mode={mode}")
+                    tables = set(inspect(engine).get_table_names())
+                    required = {"proposals", "operations", "deletion_requests", "retention_runs"}
+                    missing = required - tables
+                    if missing:
+                        reasons.append("missing_tables")
+                    now = datetime.now(UTC)
+                    overdue = session.scalar(
+                        select(func.count())
+                        .select_from(DeletionRequestRecord)
+                        .where(
+                            and_(
+                                DeletionRequestRecord.progress != "completed",
+                                DeletionRequestRecord.deadline <= now,
+                            )
+                        )
+                    )
+                    if overdue and overdue > 0:
+                        reasons.append("overdue_deletions")
+                last_run = runner.last_completed_at()
+                max_age = timedelta(seconds=config.retention_interval_seconds * 2 + 60)
+                if last_run is None or (datetime.now(UTC) - last_run) > max_age:
+                    reasons.append("retention_stale")
+        except Exception as exc:
+            reasons.append(f"exception:{type(exc).__name__}")
+
+        if reasons:
+            log.warning("Readiness degraded", extra={"reasons": reasons})
+            return JSONResponse(
+                {"status": "degraded", "live_youtube": live_status},
+                status_code=503,
+            )
+        return JSONResponse({"status": "ok", "live_youtube": live_status}, status_code=200)
 
     app.state.google_link = google_link
     install_routes(app, config)

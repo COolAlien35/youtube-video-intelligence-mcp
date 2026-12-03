@@ -4,12 +4,12 @@ services:
     runtime: python
     buildCommand: uv sync --locked --no-dev
     startCommand: uv run uvicorn yt_intel.server.app:create_app --factory --host 0.0.0.0 --port $PORT --proxy-headers
-    healthCheckPath: /health
+    healthCheckPath: /healthz
     envVars:
       - key: YT_INTEL_ENVIRONMENT
         value: prod
       - key: YT_INTEL_DATA_DIR
-        value: /var/lib/yt_intel
+        value: /var/data
       - key: YT_INTEL_REQUIRE_HTTPS
         value: "true"
       - key: YT_INTEL_TRUST_PROXY_HEADERS
@@ -17,6 +17,8 @@ services:
       - key: YT_INTEL_ACTIVE_TOKEN_KEY_VERSION
         value: "1"
       - key: YT_INTEL_LIVE_YOUTUBE_ENABLED
+        value: "false"
+      - key: YT_INTEL_PLAYLIST_WRITES_ENABLED
         value: "false"
       - key: YT_INTEL_ALLOWED_ORIGINS
         sync: false
