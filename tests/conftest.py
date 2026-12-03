@@ -92,12 +92,15 @@ def playlist_write_provider_factory() -> Any:
 
 
 @pytest.fixture
-def proposal_flow() -> Any:
-    """Explicit future adapter gate: it must delegate to B's real repo/MCP harness."""
-    pytest.fail(
-        "#126: bind B's actual proposal MCP harness to proposal_flow; "
-        "never use a fake state machine"
-    )
+def proposal_flow(tmp_path: Path) -> Any:
+    """Bind the real ProposalRepo, PlaylistProposalService, and MCP harness."""
+    from tests.support.proposal_flow import ProposalFlowAdapter
+
+    adapter = ProposalFlowAdapter(tmp_path)
+    try:
+        yield adapter
+    finally:
+        adapter.close()
 
 
 @pytest.fixture

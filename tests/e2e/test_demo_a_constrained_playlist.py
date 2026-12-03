@@ -4,8 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
-from tests.support.account_mcp import account_app
-from tests.support.playlist_acceptance import PROPOSALS_PENDING, write_world
+from tests.support.playlist_acceptance import write_world
 
 from yt_intel.operations.models import OperationState
 from yt_intel.playlists import PlaylistCandidate, PlaylistConstraints, filter_candidates
@@ -55,21 +54,25 @@ async def test_constraints_to_real_executor_component(tmp_path):
         ] == list(videos)
 
 
-@PROPOSALS_PENDING
-async def test_real_mcp_proposal_and_round_one_have_zero_writes(tmp_path):
-    async with account_app(tmp_path) as ctx:
-        await ctx.connect("alpha")
-        preview = await ctx.call(
-            "alpha",
-            "propose_playlist",
-            {
-                "topic": "optics",
-                "max_total_seconds": 7200,
-                "max_video_seconds": 1200,
-                "language": "en",
-            },
-        )
-        assert preview["ok"], preview
-        # B must expose its actual MRTR harness and write provider here before
-        # this scenario can establish round-one/round-two no-write evidence.
-        pytest.fail("#126: bind B's real confirmation-round harness and write call log")
+async def test_real_mcp_proposal_and_round_one_have_zero_writes(proposal_flow):
+    flow = proposal_flow
+    await flow.ensure_connected("alpha")
+    preview = await flow.mcp_call_as(
+        flow.principal,
+        "propose_playlist",
+        {
+            "topic": "optics",
+            "max_total_seconds": 7200,
+            "max_video_seconds": 1200,
+            "language": "en",
+        },
+    )
+    assert preview["ok"], preview
+    round1 = await flow.mcp_call_as(
+        flow.principal,
+        "confirm_execute_playlist",
+        {"proposal_id": preview["data"]["proposal_id"]},
+    )
+    assert round1["ok"], round1
+    assert round1["data"]["approval_handle"]
+    assert flow.write_log == []

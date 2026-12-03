@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from typing import TYPE_CHECKING
 
 import httpx2
@@ -25,6 +26,13 @@ _EXPECTED_TOOLS = {
     "disconnect",
     "disconnect_google",
     "delete_data",
+}
+
+
+_EXPECTED_RESOURCES = {
+    "yt-intel://policy/status",
+    "yt-intel://quota/limits",
+    "yt-intel://skills/video-to-playlist",
 }
 
 
@@ -57,6 +65,16 @@ async def test_mcp_protocol_handshake_tools_auth_origin_and_concurrency(tmp_path
                 tools = await session.list_tools()
                 names = [t.name for t in tools.tools]
                 assert set(names) == _EXPECTED_TOOLS
+
+                resources = await session.list_resources()
+                uris = {str(r.uri) for r in resources.resources}
+                assert uris == _EXPECTED_RESOURCES
+                policy_res = await session.read_resource("yt-intel://policy/status")
+                policy_payload = json.loads(policy_res.contents[0].text)
+                assert policy_payload["live_youtube_enabled"] is False
+                assert policy_payload["playlist_writes_enabled"] is False
+                skill_res = await session.read_resource("yt-intel://skills/video-to-playlist")
+                assert "video-to-playlist" in skill_res.contents[0].text
 
                 good = await session.call_tool("similar_videos", {"seed": "SYNV_000000"})
                 assert good.structured_content is not None

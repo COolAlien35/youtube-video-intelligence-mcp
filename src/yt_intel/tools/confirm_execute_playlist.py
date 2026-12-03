@@ -5,6 +5,7 @@ from typing import Any, Literal
 from pydantic import BaseModel
 
 from yt_intel.common import AppError, get_request_id
+from yt_intel.common.errors import ApprovalInvalidError
 from yt_intel.server.auth import application_state
 from yt_intel.services.playlist_proposal import (
     ConfirmRejected,
@@ -37,6 +38,8 @@ async def confirm_execute_playlist(
     service: PlaylistConfirmService = application_state.get().playlist_confirm
     try:
         if decision is None:
+            if approval_handle is not None:
+                raise ApprovalInvalidError()
             data: ConfirmRoundOne | ConfirmRejected | OperationStatusOut = service.round_one(
                 principal, proposal_id, request_id=request_id
             )
