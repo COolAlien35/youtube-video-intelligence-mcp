@@ -1,11 +1,10 @@
 """Actual repo/MCP adapter required; no in-test approval state machine substitute."""
 
 import pytest
-from tests.support.playlist_acceptance import PROPOSALS_PENDING
 
 from yt_intel.common import AppError
 
-pytestmark = [pytest.mark.demo, pytest.mark.e2e, PROPOSALS_PENDING]
+pytestmark = [pytest.mark.demo, pytest.mark.e2e]
 
 
 @pytest.mark.parametrize(
@@ -27,7 +26,9 @@ async def test_each_edit_invalidates_issued_handle_and_prevents_writes(proposal_
         flow.repo.edit(flow.principal, draft.proposal_id, changes)
     except AppError:
         assert changes == {"privacy": "invalid"}
+        assert flow.repo.get(flow.principal, draft.proposal_id).state.value == "PROPOSED"
+    else:
+        assert flow.repo.get(flow.principal, draft.proposal_id).state.value == "SUPERSEDED"
     with pytest.raises(AppError):
         flow.repo.consume_approval(flow.principal, draft.proposal_id, approval.handle)
-    assert flow.repo.get(flow.principal, draft.proposal_id).state.value == "SUPERSEDED"
     assert flow.write_log == []

@@ -1,9 +1,8 @@
 import pytest
-from tests.support.playlist_acceptance import PROPOSALS_PENDING
 
 from yt_intel.common import AppError
 
-pytestmark = [pytest.mark.security, PROPOSALS_PENDING]
+pytestmark = [pytest.mark.security]
 
 
 async def test_foreign_principal_cannot_read_approve_consume_or_get_operation(proposal_flow):
@@ -35,5 +34,5 @@ async def test_scope_mutation_is_detected_by_foreign_read_oracle(proposal_flow, 
     draft = await flow.propose()
     original = flow.repo.get
     monkeypatch.setattr(flow.repo, "get", lambda principal, key: original(flow.principal, key))
-    with pytest.raises(AssertionError), pytest.raises(AppError):
+    with pytest.raises(pytest.fail.Exception), pytest.raises(AppError):
         flow.repo.get(flow.other_principal, draft.proposal_id)

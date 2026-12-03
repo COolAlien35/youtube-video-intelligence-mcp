@@ -2,7 +2,7 @@ import asyncio
 import threading
 
 import pytest
-from tests.support.playlist_acceptance import PROPOSALS_PENDING, write_world
+from tests.support.playlist_acceptance import write_world
 
 from yt_intel.common import AppError, Principal
 from yt_intel.quota import QuotaPlan
@@ -38,7 +38,6 @@ async def test_concurrent_principals_cannot_exceed_the_shared_common_cap(tmp_pat
                     result.release()
 
 
-@PROPOSALS_PENDING
 async def test_concurrent_real_mcp_accounts_proposals_approvals_and_deletion(proposal_flow):
     flow = proposal_flow
     a, b = await asyncio.gather(flow.run_as(flow.principal), flow.run_as(flow.other_principal))
