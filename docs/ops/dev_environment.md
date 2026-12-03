@@ -86,14 +86,14 @@ The checks are, in order:
 2. `uv run ruff check .` — linting
 3. `uv run ruff format --check .` — format check
 4. `uv run mypy src scripts` — type checking (strict)
-5. `uv run pytest` — test suite
+5. `uv run python scripts/validate_traceability.py --strict` — strict RTM validation
+6. `uv run python scripts/check_docs.py` — offline link, env var, and marker checks
+7. `uv run python scripts/validate_skill.py` — `video-to-playlist` skill validation
+8. `uv run pytest` — unit, integration, performance, and Demo A–G E2E suite
 
-## Running the Server Locally (Phase 2+)
+## Running the Server Locally
 
-> **Note:** The server requires B's `feat/server-skeleton` PR to be merged first.
-> Until then, `yt_intel.server` does not exist and the command below will fail.
-
-Once B's server PR is merged into `main` and you have pulled:
+Start the FastAPI + Streamable HTTP MCP server locally:
 
 ```bash
 uv run uvicorn yt_intel.server.app:create_app --factory --port 8000 --reload
