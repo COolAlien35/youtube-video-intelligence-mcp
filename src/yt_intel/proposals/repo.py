@@ -58,6 +58,11 @@ class Proposal:
     warnings: tuple[str, ...]
     expires_at: datetime
     created_at: datetime
+    runtimes: tuple[int | None, ...] = ()
+
+    @property
+    def total_runtime_seconds(self) -> int:
+        return sum(runtime for runtime in self.runtimes if runtime is not None)
 
 
 def _normalize_state(value: ProposalState | str) -> ProposalState:
@@ -108,7 +113,7 @@ class ProposalRepo:
 
     def _load_proposal(
         self, scoped: ScopedSession, proposal_id: str, *, now: datetime
-    ) -> tuple[ProposalRecord, ProposalSnapshot]:
+    ) -> tuple[ProposalRecord, ProposalSnapshot, tuple[int | None, ...]]:
         row = scoped.scalar_one_or_none(
             scoped.select(ProposalRecord).where(ProposalRecord.proposal_id == proposal_id)
         )
@@ -137,9 +142,11 @@ class ProposalRepo:
         ):
             row.state = ProposalState.EXPIRED.value
             scoped.flush()
-        return row, snapshot
+        return row, snapshot, tuple(item.runtime_seconds for item in items)
 
-    def _to_view(self, row: ProposalRecord, snapshot: ProposalSnapshot) -> Proposal:
+    def _to_view(
+        self, row: ProposalRecord, snapshot: ProposalSnapshot, runtimes: tuple[int | None, ...]
+    ) -> Proposal:
         return Proposal(
             proposal_id=row.proposal_id,
             principal_key=row.principal_key,
@@ -149,6 +156,7 @@ class ProposalRepo:
             warnings=(),
             expires_at=_as_utc(row.expires_at),
             created_at=_as_utc(row.created_at),
+            runtimes=runtimes,
         )
 
     def create_draft(
@@ -165,6 +173,10 @@ class ProposalRepo:
         expires_at = now + timedelta(seconds=self._ttl_seconds)
         pid = proposal_id or f"prop_{uuid4().hex[:16]}"
         snap_digest = digest(principal.key, snapshot)
+        item_runtimes = tuple(
+            runtimes[idx] if runtimes is not None and idx < len(runtimes) else None
+            for idx in range(len(snapshot.video_ids))
+        )
         with session_scope(self._engine) as session:
             scoped = ScopedSession(session, principal)
             row = ProposalRecord(
@@ -183,8 +195,9 @@ class ProposalRepo:
             )
             scoped.add(row)
             scoped.flush()
-            for idx, vid in enumerate(snapshot.video_ids):
-                runtime = runtimes[idx] if runtimes and idx < len(runtimes) else None
+            for idx, (vid, runtime) in enumerate(
+                zip(snapshot.video_ids, item_runtimes, strict=True)
+            ):
                 scoped.add(
                     ProposalItemRecord(
                         principal_key=principal.key,
@@ -204,6 +217,7 @@ class ProposalRepo:
             warnings=tuple(warnings),
             expires_at=expires_at,
             created_at=now,
+            runtimes=item_runtimes,
         )
 
     def get(self, principal: Principal, proposal_id: str) -> Proposal:
@@ -211,8 +225,8 @@ class ProposalRepo:
         now = self._clock.now()
         with session_scope(self._engine) as session:
             scoped = ScopedSession(session, principal)
-            row, snapshot = self._load_proposal(scoped, proposal_id, now=now)
-            return self._to_view(row, snapshot)
+            row, snapshot, runtimes = self._load_proposal(scoped, proposal_id, now=now)
+            return self._to_view(row, snapshot, runtimes)
 
     def transition(
         self,
@@ -234,7 +248,7 @@ class ProposalRepo:
         with session_scope(self._engine) as session:
             session.execute(text("BEGIN IMMEDIATE"))
             scoped = ScopedSession(session, principal)
-            row, snapshot = self._load_proposal(scoped, proposal_id, now=now)
+            row, _, _ = self._load_proposal(scoped, proposal_id, now=now)
             if row.state == ProposalState.EXPIRED.value and target_state != ProposalState.EXPIRED:
                 raise ProposalExpiredError()
             if row.state != expected_state.value:
@@ -251,8 +265,8 @@ class ProposalRepo:
             if result.rowcount != 1:  # type: ignore[attr-defined]
                 raise InvalidTransitionError()
             session.expire(row)
-            row, snapshot = self._load_proposal(scoped, proposal_id, now=now)
-            return self._to_view(row, snapshot)
+            row, snapshot, runtimes = self._load_proposal(scoped, proposal_id, now=now)
+            return self._to_view(row, snapshot, runtimes)
 
     def _revoke_active_approvals(
         self, session: Session, principal: Principal, proposal_id: str, now: datetime
@@ -283,7 +297,7 @@ class ProposalRepo:
         with session_scope(self._engine) as session:
             session.execute(text("BEGIN IMMEDIATE"))
             scoped = ScopedSession(session, principal)
-            row, snapshot = self._load_proposal(scoped, proposal_id, now=now)
+            row, snapshot, _ = self._load_proposal(scoped, proposal_id, now=now)
             if row.state == ProposalState.EXPIRED.value:
                 raise ProposalExpiredError()
             if row.state != ProposalState.PROPOSED.value:
@@ -328,7 +342,7 @@ class ProposalRepo:
         with session_scope(self._engine) as session:
             session.execute(text("BEGIN IMMEDIATE"))
             scoped = ScopedSession(session, principal)
-            row, snapshot = self._load_proposal(scoped, proposal_id, now=now)
+            row, snapshot, _ = self._load_proposal(scoped, proposal_id, now=now)
             if row.state == ProposalState.EXPIRED.value:
                 raise ProposalExpiredError()
             if row.state != ProposalState.PROPOSED.value:
@@ -420,7 +434,7 @@ class ProposalRepo:
         with session_scope(self._engine) as session:
             session.execute(text("BEGIN IMMEDIATE"))
             scoped = ScopedSession(session, principal)
-            row, snapshot = self._load_proposal(scoped, proposal_id, now=now)
+            row, snapshot, runtimes = self._load_proposal(scoped, proposal_id, now=now)
 
             if row.state == ProposalState.EXPIRED.value:
                 raise ProposalExpiredError()
@@ -449,7 +463,12 @@ class ProposalRepo:
                 .values(state=ProposalState.SUPERSEDED.value)
             )
 
-        return self.create_draft(principal, new_snapshot)
+        runtime_by_video = dict(zip(snapshot.video_ids, runtimes, strict=True))
+        return self.create_draft(
+            principal,
+            new_snapshot,
+            runtimes=tuple(runtime_by_video.get(video_id) for video_id in new_snapshot.video_ids),
+        )
 
     def expire_due(self, now: datetime | None = None) -> int:
         """Atomically expire all ``PROPOSED``/``APPROVED`` proposals past TTL and kill handles."""
