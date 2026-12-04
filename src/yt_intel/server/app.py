@@ -69,6 +69,8 @@ def create_app(
     register_tools(server)
     loopback = ["localhost", "127.0.0.1", "[::1]"]
     hosts = loopback + [f"{host}:*" for host in loopback]
+    if config.fixture_demo_origin:
+        hosts.append(urlsplit(config.fixture_demo_origin).netloc)
     if config.google_redirect_uri:
         callback = urlsplit(config.google_redirect_uri)
         if (
