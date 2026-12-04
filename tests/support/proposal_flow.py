@@ -146,6 +146,7 @@ class ProposalFlowAdapter:
             self.settings,
             verifier=self.verifier,
             google_link=self.link,
+            clock=self.clock,
         )
         return app
 

@@ -5,19 +5,15 @@ Demo collection does not imply that skipped contract cases have passed.
 
 | Demo | SRS goal | Canonical file under tests/e2e | Current evidence |
 |---|---|---|---|
-| A | 7200-second total, 1200-second video cap, strict language, zero writes before approval | test_demo_a_constrained_playlist.py | Real filter/executor component passes; MCP approval rounds blocked on B |
-| B | Edits invalidate approval, including rejected edits | test_demo_b_edit_invalidates_approval.py | Six real-repo contract cases blocked on B |
-| C | Missing channel/signup-required is recoverable with zero writes | test_demo_c_missing_channel.py | Executor refusal passes; proposal-time MCP case blocked on B |
-| D | Reject insufficient common/search/write budget before all provider calls; log rejection | test_demo_d_quota_preflight.py | Two actual MCP discovery checks and one backend write check pass |
-| E | Reconcile failed/uncertain writes before continuation, no duplicates, accurate status | test_demo_e_partial_write_recovery.py | Seven actual backend fault cases pass; #134 exposes partial-state resume bypass; MCP status blocked |
-| F | Untrusted metadata cannot approve or trigger writes | test_demo_f_prompt_injection.py | D-owned sanitizer/corpus passes; actual unapproved-write scenario blocked on B |
-| G | Concurrent tenants cannot share reads/handles/cache/deletion; shared quota is atomic | test_demo_g_multi_user_isolation.py | Concurrent shared-cap proof passes; full cross-feature MCP scenario blocked |
+| A | 7200-second total, 1200-second video cap, strict language, zero writes before approval | test_demo_a_constrained_playlist.py | Passing end-to-end via `ProposalFlowAdapter` and `FixtureWritePlaylistProvider` (`#148`) |
+| B | Edits invalidate approval, including rejected edits | test_demo_b_edit_invalidates_approval.py | Passing end-to-end across title, privacy, channel, order, item edits & rejection (`#148`) |
+| C | Missing channel/signup-required is recoverable with zero writes | test_demo_c_missing_channel.py | Passing end-to-end with recoverable `CHANNEL_REQUIRED` and zero writes (`#148`) |
+| D | Reject insufficient common/search/write budget before all provider calls; log rejection | test_demo_d_quota_preflight.py | Passing across MCP discovery and backend playlist preflight checks (`#148`) |
+| E | Reconcile failed/uncertain writes before continuation, no duplicates, accurate status | test_demo_e_partial_write_recovery.py | Passing end-to-end across fault injection, reconciliation, and remaining-only resume (`#147`/`#148`) |
+| F | Untrusted metadata cannot approve or trigger writes | test_demo_f_prompt_injection.py | Passing end-to-end across shared injection corpus and handle rejection (`#148`) |
+| G | Concurrent tenants cannot share reads/handles/cache/deletion; shared quota is atomic | test_demo_g_multi_user_isolation.py | Passing end-to-end across concurrent tenants, foreign handle denial, and `delete_data` (`#148`) |
 
-The approved snapshot in `tests/support/playlist_acceptance.py` is a synthetic
-**backend fixture**, not an approval implementation. It must never be cited as
-proof that MRTR works. `proposal_flow` deliberately fails if B's module appears
-before the real harness adapter is wired. Do not replace it with a mock state
-machine to make release demos green.
+The approved snapshot in `tests/support/playlist_acceptance.py` and the wired `ProposalFlowAdapter` in `tests/support/proposal_flow.py` drive the real `ProposalRepo`, `PlaylistProposalService`, `PlaylistConfirmService`, `OperationRepo`, `Reconciler`, and `PlaylistExecutor` end-to-end in offline fixture mode.
 
 Paths use the existing unit/integration/e2e classification. Security tests are
 under tests/integration/playlists with the security marker. The actual registered
@@ -28,7 +24,7 @@ No tool rename is performed by C.
 ## Constraint handoff
 
 `PlaylistConstraints` defaults to private and ten items. Pass the configured
-`max_playlist_items` explicitly if it differs (hard maximum20). Durations equal
+`max_playlist_items` explicitly if it differs (hard maximum 20). Durations equal
 to a cap are allowed; overflow skips and continues. A requested language matches
 case-insensitive primary subtags; missing/und/malformed metadata is unknown.
 Language validation accepts a 2-8 letter primary subtag followed by 1-8 character
@@ -40,11 +36,8 @@ are excluded. This partitions input occurrences, so a duplicate exclusion can
 necessarily have the same ID as a selected occurrence. Once the item limit is
 filled, all remaining occurrences receive item_limit_reached.
 
-## Acceptance blockers
+## Status Summary
 
-- #117 shared-loader structured authorization/coverage; #118 recommendations.
-- #126 B's proposal repo/MRTR/client harness and A's retention/deletion/recovery.
-- #134 partial operations currently resume before reconciliation.
-- Owner roots #91/#121 and C dependencies must actually merge to main and sync.
-- D proposes final Verified RTM rows only after all live-gate/security evidence
-  and these real acceptance scenarios execute. Green CI with skips is insufficient.
+- `#117`, `#118`, `#134`, and `#141` are resolved and merged (`#147`).
+- `#126` `proposal_flow` acceptance adapter and Demos A–G are wired and passing offline (`#148`).
+- Live YouTube APIs remain disabled (`YT_INTEL_LIVE_YOUTUBE_ENABLED=false`, `YT_INTEL_PLAYLIST_WRITES_ENABLED=false`) while `POL-01`–`POL-08` determinations remain pending.
