@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     data_dir: Path = Path("./var")
     database_url: str = ""
     fixtures_dir: Path | None = None
+    fixture_demo_origin: str = ""
     quota_common_daily_cap: int = 2000
     quota_search_daily_cap: int = 20
     max_concurrent_workflows_per_principal: int = 2
@@ -219,6 +220,24 @@ def validate_settings(settings: Settings) -> None:
     if settings.live_youtube_enabled:
         raise ValueError("live_youtube_enabled=True is prohibited in Phase 2 (policy gate closed)")
 
+    if settings.fixture_demo_origin:
+        origin = settings.fixture_demo_origin
+        if not origin.startswith("https://") or not _is_valid_origin(origin):
+            raise ValueError("fixture_demo_origin must be an HTTPS origin")
+        parsed = urlparse(origin)
+        if not parsed.hostname or parsed.username is not None:
+            raise ValueError("fixture_demo_origin must be an HTTPS origin")
+        if settings.environment != "prod":
+            raise ValueError("fixture_demo_origin requires production authentication")
+        if settings.playlist_writes_enabled:
+            raise ValueError("playlist writes are disabled for the fixture demo")
+        if (
+            settings.google_client_id
+            or settings.google_client_secret
+            or settings.google_redirect_uri
+        ):
+            raise ValueError("Google account linking is disabled for the fixture demo")
+
     if settings.active_token_key_version <= 0:
         raise ValueError("active_token_key_version must be greater than 0")
 
@@ -236,14 +255,15 @@ def validate_settings(settings: Settings) -> None:
             missing.append("supabase_jwks_url")
         if not settings.supabase_audience.strip():
             missing.append("supabase_audience")
-        if not settings.google_client_id.strip():
-            missing.append("google_client_id")
-        if not settings.google_client_secret.get_secret_value().strip():
-            missing.append("google_client_secret")
-        if not settings.google_redirect_uri.strip():
-            missing.append("google_redirect_uri")
-        if not raw_token_keys.strip():
-            missing.append("token_keys")
+        if not settings.fixture_demo_origin:
+            if not settings.google_client_id.strip():
+                missing.append("google_client_id")
+            if not settings.google_client_secret.get_secret_value().strip():
+                missing.append("google_client_secret")
+            if not settings.google_redirect_uri.strip():
+                missing.append("google_redirect_uri")
+            if not raw_token_keys.strip():
+                missing.append("token_keys")
         if missing:
             raise ValueError(f"missing required prod settings: {', '.join(missing)}")
         if not settings.require_https:
