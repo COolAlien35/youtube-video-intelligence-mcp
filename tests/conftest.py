@@ -9,6 +9,7 @@ import pytest
 from tests.support.fake_issuer import FakeIssuer
 from tests.support.offline_guard import check_host, credential_names
 from yt_intel.common.clock import FakeClock
+from yt_intel.config import get_settings
 from yt_intel.provider.account_fixture import FixtureAccountProvider
 from yt_intel.provider.fixture import FixtureProvider
 
@@ -16,8 +17,9 @@ ROOT = Path(__file__).resolve().parent
 
 
 @pytest.fixture(autouse=True)
-def offline_test_guard(monkeypatch: pytest.MonkeyPatch) -> None:
+def offline_test_guard(monkeypatch: pytest.MonkeyPatch) -> Any:
     """Block outbound IPv4/IPv6/DNS and inherited real credentials for every test."""
+    get_settings.cache_clear()
     suspicious = credential_names(os.environ)
     if suspicious:
         pytest.fail("Remove real credentials before tests: " + ", ".join(suspicious))
@@ -47,6 +49,10 @@ def offline_test_guard(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(socket.socket, "connect_ex", guarded_connect_ex)
     monkeypatch.setattr(socket.socket, "sendto", guarded_sendto)
     monkeypatch.setattr(socket, "getaddrinfo", guarded_dns)
+    try:
+        yield
+    finally:
+        get_settings.cache_clear()
 
 
 def pytest_configure(config: pytest.Config) -> None:
