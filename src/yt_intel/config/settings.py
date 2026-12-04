@@ -80,6 +80,10 @@ class Settings(BaseSettings):
     read_retry_attempts: int = 3
     approval_ttl_seconds: int = 300
 
+    # Phase 7: Retention and startup recovery
+    retention_interval_seconds: int = Field(default=300, ge=10)
+    recovery_on_start: bool = True
+
     @model_validator(mode="after")
     def _derive_database_url(self) -> Settings:
         """Derive SQLite database_url from data_dir unless explicitly overridden."""

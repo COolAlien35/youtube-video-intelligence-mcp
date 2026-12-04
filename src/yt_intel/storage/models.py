@@ -273,3 +273,14 @@ class PolicyComplianceRecord(Base):
     evidence_ref: Mapped[str] = mapped_column(Text, nullable=False)
     recorded_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False, default=_utc_now)
     principal_key: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
+
+
+class RetentionRunRecord(Base):
+    """DB lock and audit record for non-overlapping retention cleanup runs."""
+
+    __tablename__ = "retention_runs"
+
+    run_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="running")
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False, default=_utc_now)
+    completed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
