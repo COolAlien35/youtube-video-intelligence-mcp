@@ -43,3 +43,15 @@ def test_render_yaml_matches_ops_runbook_and_policy_defaults() -> None:
     assert _render_env_value(text, "YT_INTEL_PLAYLIST_WRITES_ENABLED") == "false"
     for gate in range(1, 9):
         assert _render_env_value(text, f"YT_INTEL_POL_{gate:02}_OPEN") == "false"
+
+
+def test_render_fixture_demo_uses_free_compute_and_closes_live_features() -> None:
+    text = (_REPO_ROOT / "render-demo.yaml").read_text(encoding="utf-8")
+
+    assert re.search(r"^    plan: free$", text, re.MULTILINE)
+    assert re.search(r"^    healthCheckPath: /readyz$", text, re.MULTILINE)
+    assert not re.search(r"^\s*(disk|databases):", text, re.MULTILINE)
+    assert 'YT_INTEL_FIXTURE_DEMO_ORIGIN="${RENDER_EXTERNAL_URL:?}"' in text
+    assert _render_env_value(text, "YT_INTEL_ENVIRONMENT") == "prod"
+    assert _render_env_value(text, "YT_INTEL_LIVE_YOUTUBE_ENABLED") == "false"
+    assert _render_env_value(text, "YT_INTEL_PLAYLIST_WRITES_ENABLED") == "false"
