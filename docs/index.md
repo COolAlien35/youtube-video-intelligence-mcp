@@ -18,6 +18,7 @@
 
 ## Operations & Testing
 - [Dev Environment](ops/dev_environment.md) · [CI Overview](ops/ci_overview.md) · [Dependencies](ops/dependencies.md)
+- [Operations Runbook](ops/runbook.md) · [Data Inventory](data_inventory.md)
 - [Infra Prerequisites](ops/infra_prerequisites.md) · [Render Secrets & HTTPS](ops/render_secrets_and_https.md) · [Runtime Config](ops/runtime_config.md)
 - [Test Strategy](testing/test_strategy.md) · [RTM](rtm/README.md)
 
