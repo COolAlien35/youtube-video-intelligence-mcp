@@ -134,6 +134,11 @@ jobs:
           path: coverage.xml
           if-no-files-found: ignore
 
+      - name: Verify production app imports
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/yt-intel-production
+        run: uv run --locked --no-dev python -c "from yt_intel.server.app import create_app; create_app()"
+
   # ── Test (Windows) ────────────────────────────────────────────────────────
   test-windows:
     name: test-windows
