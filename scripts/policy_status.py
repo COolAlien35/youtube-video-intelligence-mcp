@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import argparse
+import sys
 from pathlib import Path
 
 from yt_intel.config import get_settings
@@ -74,11 +76,37 @@ def render_gate_status(settings: object) -> str:
 
 def write_gate_status(settings: object | None = None, output: Path = OUTPUT) -> Path:
     cfg = get_settings() if settings is None else settings
-    output.write_text(render_gate_status(cfg), encoding="utf8")
+    output.write_text(render_gate_status(cfg), encoding="utf8", newline="\n")
     return output
 
 
-def main() -> int:
+def check_gate_status(settings: object | None = None, output: Path = OUTPUT) -> bool:
+    """Return True if *output* matches the rendered gate status table."""
+    if not output.is_file():
+        return False
+    cfg = get_settings() if settings is None else settings
+    actual = output.read_text(encoding="utf8").replace("\r\n", "\n")
+    expected = render_gate_status(cfg)
+    return actual == expected
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="verify docs/policy/gate_status.md matches rendered output without modifying it",
+    )
+    args = parser.parse_args(argv)
+    if args.check:
+        if not check_gate_status():
+            print(
+                f"{OUTPUT.name} is out of date; run python scripts/policy_status.py",
+                file=sys.stderr,
+            )
+            return 1
+        print("Policy gate status is up to date.")
+        return 0
     write_gate_status()
     return 0
 
