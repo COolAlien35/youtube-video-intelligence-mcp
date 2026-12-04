@@ -43,14 +43,25 @@ uv run mypy src scripts
 if ($LASTEXITCODE -ne 0) { Fail "mypy" }
 Pass "mypy"
 
-# 4. Tests
+# 4. Traceability, Docs & Skill
+Write-Host ""
+Write-Host "▶ Checking RTM, docs, and skill..."
+uv run python scripts/validate_traceability.py --strict
+if ($LASTEXITCODE -ne 0) { Fail "validate_traceability" }
+uv run python scripts/check_docs.py
+if ($LASTEXITCODE -ne 0) { Fail "check_docs" }
+uv run python scripts/validate_skill.py
+if ($LASTEXITCODE -ne 0) { Fail "validate_skill" }
+Pass "RTM, docs, and skill"
+
+# 5. Tests
 Write-Host ""
 Write-Host "▶ Running tests…"
 uv run pytest
 if ($LASTEXITCODE -ne 0) { Fail "pytest" }
 Pass "pytest"
 
-# 5. Secrets (optional locally)
+# 6. Secrets (optional locally)
 Write-Host ""
 $gitleaksPath = Get-Command gitleaks -ErrorAction SilentlyContinue
 if ($gitleaksPath) {
