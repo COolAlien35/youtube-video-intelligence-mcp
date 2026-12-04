@@ -125,6 +125,8 @@ class AuthMiddleware:
             return
         if scope["path"] in {
             "/health",
+            "/healthz",
+            "/readyz",
             "/privacy",
             "/data-deletion",
             "/.well-known/oauth-protected-resource",
