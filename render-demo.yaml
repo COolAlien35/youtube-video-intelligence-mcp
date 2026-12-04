@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: youtube-video-intelligence-demo
+    runtime: python
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    buildCommand: uv sync --locked --no-dev
+    startCommand: >-
+      YT_INTEL_FIXTURE_DEMO_ORIGIN="${RENDER_EXTERNAL_URL:?}"
+      uv run --no-sync uvicorn yt_intel.server.app:create_app --factory
+      --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers
+    healthCheckPath: /readyz
+    envVars:
+      - key: YT_INTEL_ENVIRONMENT
+        value: prod
+      - key: YT_INTEL_DATA_DIR
+        value: /tmp/yt-intel-fixture-demo
+      - key: YT_INTEL_REQUIRE_HTTPS
+        value: "true"
+      - key: YT_INTEL_TRUST_PROXY_HEADERS
+        value: "true"
+      - key: YT_INTEL_LIVE_YOUTUBE_ENABLED
+        value: "false"
+      - key: YT_INTEL_PLAYLIST_WRITES_ENABLED
+        value: "false"
+      - key: YT_INTEL_ALLOWED_ORIGINS
+        sync: false
+      - key: YT_INTEL_SUPABASE_ISSUER
+        sync: false
+      - key: YT_INTEL_SUPABASE_JWKS_URL
+        sync: false
+      - key: YT_INTEL_SUPABASE_AUDIENCE
+        value: authenticated
