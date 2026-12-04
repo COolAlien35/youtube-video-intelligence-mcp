@@ -2,9 +2,16 @@ services:
   - type: web
     name: youtube-video-intelligence-mcp
     runtime: python
+    plan: starter
+    region: singapore
+    numInstances: 1
+    disk:
+      name: yt-intel-data
+      mountPath: /var/data
+      sizeGB: 1
     buildCommand: uv sync --locked --no-dev
-    startCommand: uv run uvicorn yt_intel.server.app:create_app --factory --host 0.0.0.0 --port $PORT --proxy-headers
-    healthCheckPath: /healthz
+    startCommand: uv run --no-sync uvicorn yt_intel.server.app:create_app --factory --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers
+    healthCheckPath: /readyz
     envVars:
       - key: YT_INTEL_ENVIRONMENT
         value: prod
@@ -19,6 +26,22 @@ services:
       - key: YT_INTEL_LIVE_YOUTUBE_ENABLED
         value: "false"
       - key: YT_INTEL_PLAYLIST_WRITES_ENABLED
+        value: "false"
+      - key: YT_INTEL_POL_01_OPEN
+        value: "false"
+      - key: YT_INTEL_POL_02_OPEN
+        value: "false"
+      - key: YT_INTEL_POL_03_OPEN
+        value: "false"
+      - key: YT_INTEL_POL_04_OPEN
+        value: "false"
+      - key: YT_INTEL_POL_05_OPEN
+        value: "false"
+      - key: YT_INTEL_POL_06_OPEN
+        value: "false"
+      - key: YT_INTEL_POL_07_OPEN
+        value: "false"
+      - key: YT_INTEL_POL_08_OPEN
         value: "false"
       - key: YT_INTEL_ALLOWED_ORIGINS
         sync: false

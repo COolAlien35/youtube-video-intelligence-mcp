@@ -371,7 +371,7 @@ class PlaylistConfirmService:
             approval_handle=handle.handle,
             title=proposal.snapshot.title,
             item_count=len(proposal.snapshot.video_ids),
-            total_runtime_seconds=0,
+            total_runtime_seconds=proposal.total_runtime_seconds,
             visibility=proposal.snapshot.privacy,
             channel_id=proposal.snapshot.channel_id,
             estimated_write_units=estimate_write_units(len(proposal.snapshot.video_ids)),

@@ -75,4 +75,6 @@ async def test_real_mcp_proposal_and_round_one_have_zero_writes(proposal_flow):
     )
     assert round1["ok"], round1
     assert round1["data"]["approval_handle"]
+    assert preview["data"]["total_runtime_seconds"] > 0
+    assert round1["data"]["total_runtime_seconds"] == preview["data"]["total_runtime_seconds"]
     assert flow.write_log == []
