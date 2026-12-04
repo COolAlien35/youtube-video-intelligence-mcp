@@ -25,7 +25,15 @@ def test_render_yaml_matches_ops_runbook_and_policy_defaults() -> None:
 
     health_match = re.search(r"^\s*healthCheckPath:\s*(\S+)", text, re.MULTILINE)
     assert health_match is not None
-    assert health_match.group(1) in {"/healthz", "/readyz"}
+    assert health_match.group(1) == "/readyz"
+
+    assert re.search(r"^    plan: starter$", text, re.MULTILINE)
+    assert re.search(r"^    region: singapore$", text, re.MULTILINE)
+    assert re.search(r"^    numInstances: 1$", text, re.MULTILINE)
+    assert re.search(
+        r"^    disk:\n      name: \S+\n      mountPath: /var/data$", text, re.MULTILINE
+    )
+    assert re.search(r"^    startCommand: .* --workers 1(?: |$)", text, re.MULTILINE)
 
     assert _render_env_value(text, "YT_INTEL_ENVIRONMENT") == "prod"
     assert _render_env_value(text, "YT_INTEL_DATA_DIR") == "/var/data"
@@ -33,3 +41,5 @@ def test_render_yaml_matches_ops_runbook_and_policy_defaults() -> None:
     assert _render_env_value(text, "YT_INTEL_TRUST_PROXY_HEADERS") == "true"
     assert _render_env_value(text, "YT_INTEL_LIVE_YOUTUBE_ENABLED") == "false"
     assert _render_env_value(text, "YT_INTEL_PLAYLIST_WRITES_ENABLED") == "false"
+    for gate in range(1, 9):
+        assert _render_env_value(text, f"YT_INTEL_POL_{gate:02}_OPEN") == "false"
