@@ -8,6 +8,7 @@ dependencies = [
     "anyio>=4.6",
     "cryptography>=44.0",
     "fastapi>=0.115",
+    "httpx>=0.27",
     "mcp==2.3.0",
     "pydantic>=2.10",
     "pydantic-settings>=2.6",
@@ -28,7 +29,6 @@ packages = ["src/yt_intel"]
 # ---------------------------------------------------------------------------
 [dependency-groups]
 dev = [
-    "httpx>=0.27",
     "ruff>=0.8",
     "mypy>=1.13",
     "pytest>=8",
