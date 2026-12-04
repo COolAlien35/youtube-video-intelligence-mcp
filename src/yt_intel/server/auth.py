@@ -101,6 +101,8 @@ class JwtVerifier:
 
 
 def resource_origin(config: Settings) -> str:
+    if config.fixture_demo_origin:
+        return config.fixture_demo_origin.rstrip("/")
     parsed = urlsplit(config.google_redirect_uri)
     if parsed.scheme and parsed.netloc:
         return f"{parsed.scheme}://{parsed.netloc}"
@@ -118,7 +120,9 @@ class AuthMiddleware:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
-        if self.require_https and scope["scheme"] != "https":
+        # Render's deploy probe reaches the public readiness route over internal HTTP.
+        readiness_probe = scope["path"] == "/readyz" and scope["method"] == "GET"
+        if self.require_https and scope["scheme"] != "https" and not readiness_probe:
             await error_response(AppError(ErrorCode.FORBIDDEN, "HTTPS required"))(
                 scope, receive, send
             )

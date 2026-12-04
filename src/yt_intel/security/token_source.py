@@ -109,7 +109,7 @@ class TokenSource:
             raise
         except AppError as exc:
             if exc.code is ErrorCode.AUTH_EXPIRED_OR_REVOKED or (
-                exc.details.get("reason") == "invalid_grant"
+                (exc.details or {}).get("reason") == "invalid_grant"
             ):
                 raise ReauthorizationRequiredError("invalid_grant") from exc
             raise
