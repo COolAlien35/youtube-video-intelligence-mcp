@@ -33,15 +33,6 @@ _MARKER_EXEMPT_PREFIXES = (
     "second-brain/",
 )
 
-# Planned Phase 7 env vars (Phase 7 §Settings) tracked ahead of A's config PR.
-_TRACKED_FUTURE_ENV_VARS = frozenset(
-    {
-        "YT_INTEL_RETENTION_INTERVAL_SECONDS",
-        "YT_INTEL_DB_PATH",
-        "YT_INTEL_RECOVERY_ON_START",
-    }
-)
-
 _LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 _ENV_VAR_RE = re.compile(r"\bYT_INTEL_([A-Z0-9_]+)\b")
 _MARKER_RE = re.compile(r"\b(TODO|TBC)\b")
@@ -67,7 +58,7 @@ def registry_tool_names(root: Path = ROOT) -> set[str]:
 def settings_env_vars(root: Path = ROOT) -> set[str]:
     """Extract ``YT_INTEL_*`` environment variable names from ``Settings``."""
     tree = ast.parse((root / "src/yt_intel/config/settings.py").read_text(encoding="utf8"))
-    env_vars: set[str] = set(_TRACKED_FUTURE_ENV_VARS)
+    env_vars: set[str] = set()
     for node in tree.body:
         if isinstance(node, ast.ClassDef) and node.name == "Settings":
             for stmt in node.body:
