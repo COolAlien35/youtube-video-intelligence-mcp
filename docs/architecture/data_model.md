@@ -14,8 +14,9 @@ Draft implementation contracts for DATA-01–26, SEC-06–19, NFR-01–12 and PO
 | Proposal item | principal_key + proposal_id + position, canonical_video_id, runtime, language | Preserve approved order, reject duplicate IDs and enforce strict constraints on server. Same scope and lifetime as parent. |
 | Operation | principal_key + operation_id, proposal_id, target_playlist_id if known, state, timestamps | Record external outcome separately from local approval. Record an uncertain response before reconciliation. |
 | Operation item | principal_key + operation_id + position, video_id, external_item_id if known, outcome | Reconcile each item's status before safe continuation. Inherit parent retention. |
-| Deletion request | principal_key + request_id, requested_at, deadline, progress, completed_at | Track purge across stores. Lifetime of a minimal post-purge receipt is TBC. |
-| Policy compliance ledger | evidence_id, gate_id, scope, decision, evidence_ref, recorded_at, principal_key where consent-specific | Distinguish platform determinations from account consent. Missing or inapplicable evidence keeps the gate closed. Evidence retention is TBC. |
+| Deletion request | principal_key + request_id, requested_at, deadline, progress, completed_at | Track purge across stores. Immediate purge on `delete_data` plus 7-day retention backstop. |
+| Policy compliance ledger | evidence_id, gate_id, scope, decision, evidence_ref, recorded_at, principal_key where consent-specific | Distinguish platform determinations from account consent. Missing or inapplicable evidence keeps the gate closed. |
+| Retention runs | run_id PK, status, started_at, completed_at | Non-sensitive DB row lock and audit timestamps preventing overlapping retention cleanup passes (Phase 7). |
 
 Tenant-owned tables require a non-null indexed principal_key. Include it in parent lookups and child relationships to prevent cross-principal joins. Private cache keys must distinguish linked accounts. The shared ledger aggregates reservations across all tenants. UTC instants retain separate video publication, subscription creation and playlist-item addition meanings. Unavailable liked-at times remain unknown.
 
