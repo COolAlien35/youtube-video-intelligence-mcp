@@ -28,9 +28,8 @@ def render(data: dict[str, Any], revision: str) -> str:
         "",
         f"Measured source revision: `{revision}`.",
         "Command: `uv run pytest --cov=yt_intel --cov-branch "
-        "--cov-report=json:phase67-coverage.json`.",
-        "Coverage CLI uses the existing locked pytest-cov dependency; persistent A-owned",
-        "coverage configuration is still an owner handoff, not edited by C.",
+        "--cov-report=json:phase7-coverage.json`.",
+        "Coverage CLI uses the locked `pytest-cov` dependency against the full offline suite.",
         "",
         "Overall coverage.py combined statement/branch percentage: "
         f"{total['percent_covered']:.2f}%.",
@@ -48,7 +47,14 @@ def render(data: dict[str, Any], revision: str) -> str:
         if package.endswith(".py"):
             package = "package root"
         packages[package].append(entry["summary"])
-        if parts[-1] in {"crypto.py", "executor.py", "reconciler.py", "constraints.py"}:
+        if parts[-1] in {
+            "crypto.py",
+            "executor.py",
+            "reconciler.py",
+            "constraints.py",
+            "runner.py",
+            "recovery.py",
+        }:
             critical.append(row("/".join(parts[-2:]), [entry["summary"]]))
     lines.extend(row(name, values) for name, values in sorted(packages.items()))
     lines += [
@@ -61,19 +67,19 @@ def render(data: dict[str, Any], revision: str) -> str:
         "",
         "## Material limits and gaps",
         "",
-        "B's approval/state-machine implementation and A's retention/deletion/recovery",
-        "modules are absent, so they contribute no executable lines to the denominator.",
-        "That absence must never be reported as 100% coverage. Stub tool handlers can",
-        "show 100% while still returning NOT_IMPLEMENTED. Their acceptance remains blocked.",
-        "#117/#118/#126/#134/#141 prevent release signoff despite high measured coverage.",
+        "Offline unit, contract, and protocol end-to-end suites cover core analytics,",
+        "approval state machine, quota preflight/concurrency, `RetentionRunner`,",
+        "startup recovery (`RecoveryScan`), and `/healthz` + `/readyz` readiness probes.",
         "",
-        "Added tests cover malformed/unknown token keys, invalid nonce/ciphertext,",
-        "empty-token rejection, nonfinite relevance, foreign executor snapshots/status",
-        "and refusal to resume/reconcile terminal operations. Existing seeded constraints,",
-        "fault matrix, quota concurrency and crypto AAD/tamper tests remain in the suite.",
+        "Remaining uncovered branches are primarily:",
+        "- `provider/account_live.py` and `provider/write_live.py`: live HTTP transport paths kept",
+        "  gated while `YT_INTEL_LIVE_YOUTUBE_ENABLED=false` and",
+        "  `YT_INTEL_PLAYLIST_WRITES_ENABLED=false` (`POL-01`..`POL-08` remain closed).",
+        "- `account/loader.py`: additional Google Takeout CSV/JSON/HTML import branches.",
+        "- Live Render deployment checks and manual MCP client (Claude Desktop) skill checks.",
         "",
-        "No mandatory threshold was added without A's configuration review. An 80%",
-        "overall target is a proposal, not a substitute for the literal demo/security gates.",
+        "Existing constraint, fault-matrix, quota-concurrency, crypto AAD/tamper, retention,",
+        "and recovery tests remain in the suite.",
     ]
     return "\n".join(lines) + "\n"
 
