@@ -29,17 +29,22 @@ All paths below are children of src/yt_intel/. They describe intended ownership 
 | Package | Responsibility | First phase supported by available briefs |
 |---|---|---|
 | config/ | Validated settings and fail-closed live flag | 2, A |
-| server/ | Streamable HTTP, Origin, context, health and auth integration point | 2, B |
-| tools/ | Nine tool schemas and dispatch | 2, B, initially stubs |
-| common/ | AppError, principal, UTC clock, request IDs, durations, canonical IDs and logging | 2, D |
-| provider/ | Normalization, provider protocol, synthetic fixture implementation | 2, C |
-| storage/ | Persistence, principal filters, WAL and transactions | 2, A |
+| server/ | Streamable HTTP, Origin, context, health (`/health`, `/healthz`, `/readyz`), and auth integration | 2–7, B / A |
+| tools/ | 10 tool schemas, read-only MCP resources, and dispatch | 2–6, B |
+| common/ | AppError, principal, UTC clock, request IDs, durations, canonical IDs, untrusted sanitization, and logging | 2–6, D |
+| provider/ | Normalization, read/account/write provider protocols, synthetic fixture adapters, retry, and gated live adapters | 2–6, C / A |
+| storage/ | SQLite/WAL persistence, principal filters (`ScopedSession`), `GrantRepo`, and ORM models | 2–7, A |
 | quota/ | Reservation, settlement, release, limits and Pacific-day accounting | 2, A |
-| auth/ | Service identity, grant binding and Google authorization | 3, per Phase 2 auth handoff |
-| ranking/ | Deterministic similarity and evidence for ranking | TBC — confirm with team |
-| features/ | Search, recommendations and engagement orchestration | TBC — confirm with team |
-| proposals/ | Immutable previews, approval, execution and reconciliation | TBC — confirm with team |
-| policy/ | Capability-specific evidence and enforcement | TBC — confirm with team |
+| auth/ | Service identity, grant binding and Google authorization (`google_oauth/`, `security/`) | 3, B |
+| services/ | Discovery, ranking, profile, engagement, recommendations, and playlist proposal orchestration | 4–6, B / C / D |
+| account/ | `AccountSignalsLoader`, signal types, and cache integration | 5, A |
+| analytics/ | Deterministic UTC-window engagement engine and duration bands | 5, D |
+| playlists/ | Deterministic playlist constraints (`PlaylistConstraints`) | 6, C |
+| proposals/ | Immutable SHA-256 previews, single-use MRTR approvals, `ProposalRepo` | 6, B |
+| operations/ | Write-before-call `OperationRepo`, `PlaylistExecutor`, and `Reconciler` | 6, A |
+| policy/ | Capability-specific evidence gates (`POL-01`–`08`) and compliance ledger | 3–6, B / D |
+| retention/ | Automated 5m/24h/7d/30d cleanup (`RetentionRunner`) with DB row lock | 7, A |
+| ops/ | Startup `RecoveryScan`, SQLite online backup, integrity check, and quota-status CLI | 7, A |
 
 Phase 1 supplies documentation. Phase 2 supplies local foundations. Phase 3 introduces auth. Allocation across phases 4, 5, 6 and 7 is TBC — confirm with team; the seven-phase allocation table was absent from the reviewed materials.
 

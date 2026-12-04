@@ -233,6 +233,8 @@ All settings are loaded from environment variables prefixed with `YT_INTEL_` (se
 | `YT_INTEL_APPROVAL_TTL_SECONDS` | `300` | Single-use approval handle & proposal TTL (5 minutes) |
 | `YT_INTEL_MAX_PLAYLIST_ITEMS` | `10` | Default maximum items in a proposed playlist |
 | `YT_INTEL_ACCOUNT_CACHE_TTL_HOURS` | `24` | Account signal cache TTL |
+| `YT_INTEL_RETENTION_INTERVAL_SECONDS` | `300` | Background retention cleanup loop interval (`>= 10` seconds) |
+| `YT_INTEL_RECOVERY_ON_START` | `true` | Reclassify interrupted writes on startup without calling YouTube |
 
 ---
 
@@ -240,8 +242,8 @@ All settings are loaded from environment variables prefixed with `YT_INTEL_` (se
 
 | Path | Responsibility |
 |---|---|
-| `src/yt_intel/server/` | FastAPI app, middleware (`AuthMiddleware`, `OriginMiddleware`, `RequestIDMiddleware`), OAuth routes |
-| `src/yt_intel/tools/` | 10 MCP tool handlers and registry (`register_tools`) |
+| `src/yt_intel/server/` | FastAPI app (`/health`, `/healthz`, `/readyz`), middleware (`AuthMiddleware`, `OriginMiddleware`, `RequestIDMiddleware`), OAuth routes |
+| `src/yt_intel/tools/` | 10 MCP tool handlers, read-only MCP resources, and registry (`register_tools`) |
 | `src/yt_intel/services/` | Discovery, channel/video ranking, profile, engagement, recommendations, proposal & confirm services |
 | `src/yt_intel/proposals/` | Proposal state machine (`ProposalState`), canonical SHA-256 snapshots, `ProposalRepo` |
 | `src/yt_intel/operations/` | Write-before-call `OperationRepo`, `PlaylistExecutor`, `Reconciler` |
@@ -249,6 +251,8 @@ All settings are loaded from environment variables prefixed with `YT_INTEL_` (se
 | `src/yt_intel/provider/` | Read/account/write provider interfaces, synthetic fixtures, and policy-gated live clients |
 | `src/yt_intel/quota/` | Pacific-day `QuotaService`, atomic `QuotaPlanner`, `PrincipalLimiter` |
 | `src/yt_intel/policy/` | `POL-01`–`POL-08` gate checks and compliance ledger |
+| `src/yt_intel/retention/` | Automated 5m/24h/7d/30d cleanup (`RetentionRunner`) with DB row lock & CLI |
+| `src/yt_intel/ops/` | Startup `RecoveryScan` and operational CLI (`backup`, `integrity-check`, `quota-status`) |
 | `src/yt_intel/storage/` | SQLite/WAL engine, ORM models, `ScopedSession`, `GrantRepo` |
 | `src/yt_intel/security/` | Versioned AES-GCM `KeyRing` crypto & secret redaction |
 | `skills/video-to-playlist/` | Packaged Claude/MCP skill (`SKILL.md`), evaluation traces, and trace validator |
@@ -271,7 +275,8 @@ scripts/local_check.sh
 # Windows PowerShell:
 # powershell -ExecutionPolicy Bypass -File scripts\local_check.ps1
 
-# Skill, trace, docs, and policy checks
+# Skill, trace, RTM, docs, and policy checks
+uv run python scripts/validate_traceability.py --strict
 uv run python scripts/validate_skill.py
 uv run python scripts/check_skill_traces.py skills/video-to-playlist/evals/traces/good_happy.json
 uv run python scripts/check_docs.py
@@ -299,13 +304,18 @@ uv run pytest tests/e2e/ -v
 | **Demo G** | [`tests/e2e/test_demo_g_multi_user_isolation.py`](tests/e2e/test_demo_g_multi_user_isolation.py) | Concurrent multi-tenant isolation, foreign handle denial, and `delete_data` |
 | **MCP E2E** | [`tests/e2e/mcp_protocol/test_mcp_e2e.py`](tests/e2e/mcp_protocol/test_mcp_e2e.py) | Real Streamable HTTP `ClientSession` handshake, `401`/`403` enforcement, concurrency |
 
-### 2. Start the Live Server
+### 2. Start the Live Server & Operational CLIs
 
 ```bash
 uv run uvicorn yt_intel.server.app:create_app --factory --host 127.0.0.1 --port 8000
+
+# Operational & retention utilities (Phase 7)
+uv run python -m yt_intel.retention run-once
+uv run python -m yt_intel.ops integrity-check
+uv run python -m yt_intel.ops quota-status
 ```
 
-See [`docs/release/mcp_e2e_runbook.md`](docs/release/mcp_e2e_runbook.md) for the manual client verification walkthrough (`GET /health`, unauthenticated `401`, disallowed `Origin` `403`, `list_tools`, `similar_videos`, `propose_playlist` → `confirm_execute_playlist`, and `delete_data`).
+See [`docs/release/mcp_e2e_runbook.md`](docs/release/mcp_e2e_runbook.md) for the manual client verification walkthrough (`GET /health`, `GET /healthz`, `GET /readyz`, unauthenticated `401`, disallowed `Origin` `403`, `list_tools`, `similar_videos`, `propose_playlist` → `confirm_execute_playlist`, and `delete_data`).
 
 ---
 
