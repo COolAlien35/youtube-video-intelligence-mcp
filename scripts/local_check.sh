@@ -42,13 +42,22 @@ echo "▶ Type checking…"
 uv run mypy src scripts || fail "mypy"
 pass "mypy"
 
-# 4. Tests ─────────────────────────────────────────────────────────────────────
+# 4. Traceability, Docs, Skill & Policy ───────────────────────────────────────
+echo ""
+echo "▶ Checking RTM, docs, skill, and policy gates…"
+uv run python scripts/validate_traceability.py --strict || fail "validate_traceability"
+uv run python scripts/check_docs.py || fail "check_docs"
+uv run python scripts/validate_skill.py || fail "validate_skill"
+uv run python scripts/policy_status.py --check || fail "policy_status"
+pass "RTM, docs, skill, and policy"
+
+# 5. Tests ─────────────────────────────────────────────────────────────────────
 echo ""
 echo "▶ Running tests…"
 uv run pytest || fail "pytest"
 pass "pytest"
 
-# 5. Secrets (optional locally) ────────────────────────────────────────────────
+# 6. Secrets (optional locally) ────────────────────────────────────────────────
 echo ""
 if command -v gitleaks &>/dev/null; then
     echo "▶ Scanning for secrets…"

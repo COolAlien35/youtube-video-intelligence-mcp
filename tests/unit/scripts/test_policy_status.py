@@ -1,9 +1,10 @@
 """Tests for scripts/policy_status.py."""
 
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from scripts.policy_status import render_gate_status
+from scripts.policy_status import check_gate_status, render_gate_status, write_gate_status
 
 from yt_intel.policy.ledger import GateId
 
@@ -28,3 +29,13 @@ def test_evidence_reference_shown_only_when_configured_and_open() -> None:
     md = render_gate_status(settings)
     assert "docs/policy/write_gating.md" in md
     assert "POL-999" not in md
+
+
+def test_check_gate_status_detects_matching_and_stale_files(tmp_path: Path) -> None:
+    target = tmp_path / "gate_status.md"
+    cfg = SimpleNamespace()
+    assert check_gate_status(cfg, target) is False
+    write_gate_status(cfg, target)
+    assert check_gate_status(cfg, target) is True
+    target.write_text("# stale\n", encoding="utf8")
+    assert check_gate_status(cfg, target) is False
